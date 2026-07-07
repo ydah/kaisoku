@@ -29,6 +29,8 @@ module Kaisoku
     end
 
     def relative_path(path)
+      return path.to_s if path.to_s.start_with?("__")
+
       expanded = File.expand_path(path, project_root)
       root = Pathname.new(project_root)
       target = Pathname.new(expanded)

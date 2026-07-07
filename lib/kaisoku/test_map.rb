@@ -4,11 +4,13 @@ require "fileutils"
 require "sqlite3"
 require_relative "test_map/health"
 require_relative "test_map/schema"
+require_relative "test_map/snapshot"
 require_relative "test_map/stats"
 
 module Kaisoku
   class TestMap
     include Health
+    include Snapshot
     include Stats
 
     SCHEMA_VERSION = "1"

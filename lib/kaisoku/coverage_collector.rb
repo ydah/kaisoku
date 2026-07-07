@@ -16,11 +16,13 @@ module Kaisoku
       @started_by_collector = false
       @loaded_features_before = []
       @conflict_reason = nil
+      @environment_tracker = EnvironmentTracker.new
     end
 
     def start_entity
       @loaded_features_before = $LOADED_FEATURES.dup
       @conflict_reason = nil
+      @environment_tracker = EnvironmentTracker.new
 
       if Coverage.running? && !@started_by_collector
         @conflict_reason = "Coverage is already running; map update skipped"
@@ -40,6 +42,7 @@ module Kaisoku
       loaded_files = $LOADED_FEATURES - @loaded_features_before
       files = (coverage_files + loaded_files).uniq
       deps = dependency_checksums(files)
+      deps[EnvironmentTracker::DEPENDENCY_KEY] = @environment_tracker.dependency.last if @environment_tracker.changed?
 
       Result.new(dependencies: deps, skipped: false, reason: nil)
     end

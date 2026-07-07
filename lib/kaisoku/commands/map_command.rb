@@ -12,8 +12,10 @@ module Kaisoku
       def call
         subcommand = @argv.shift
         return build if subcommand == "build"
+        return export if subcommand == "export"
+        return import if subcommand == "import"
 
-        warn "usage: kaisoku map build [--adapter NAME] [--map PATH]"
+        warn "usage: kaisoku map build|export|import [--adapter NAME] [--map PATH]"
         1
       end
 
@@ -31,6 +33,18 @@ module Kaisoku
         ).run(entities)
 
         results.values.any? { |result| result[:status] == "failed" } ? 1 : 0
+      end
+
+      def export
+        puts @context.test_map.export_json
+        0
+      end
+
+      def import
+        path = @argv.shift
+        payload = path ? File.read(path) : $stdin.read
+        @context.test_map.import_json(payload)
+        0
       end
 
       def seed_static_dependencies(entities)

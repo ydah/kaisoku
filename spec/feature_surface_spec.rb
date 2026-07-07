@@ -90,4 +90,59 @@ RSpec.describe "Kaisoku feature surface" do
       "expect(value).to match_inline_snapshot(\"new\")\n"
     )
   end
+
+  it "exports and imports test maps" do
+    config = tmp_config(@root)
+    source = write_file(@root, "lib/user.rb", "class User\nend\n")
+    entity = Kaisoku::Entity.new(adapter: "rspec", identifier: "spec/user_spec.rb[User]", file: "spec/user_spec.rb")
+    original = Kaisoku::TestMap.new(configuration: config)
+    original.replace_dependencies(entity, { "lib/user.rb" => Kaisoku::Checksum.new.digest(source) })
+
+    imported_path = File.join(@root, ".kaisoku", "imported.db")
+    imported = Kaisoku::TestMap.new(configuration: Kaisoku::Configuration.new(project_root: @root, map_path: imported_path))
+    imported.import_json(original.export_json)
+
+    expect(imported.entities_for_changed_files(["lib/user.rb"]).map(&:id)).to eq([entity.id])
+  end
+
+  it "tracks environment changes as meta dependencies" do
+    tracker = Kaisoku::EnvironmentTracker.new(env: { "A" => "1" })
+
+    expect(tracker.dependency.first).to eq("__ENV__")
+  end
+
+  it "serves daemon requests over MessagePack RPC" do
+    cli = Class.new do
+      def initialize(argv)
+        @argv = argv
+      end
+
+      def call
+        @argv == ["eval"] ? 0 : 1
+      end
+    end
+    socket = FakeSocket.new(MessagePack.pack("argv" => ["eval"]))
+    server = Kaisoku::Daemon::Server.new(socket_path: "/tmp/unused", cli_factory: ->(argv) { cli.new(argv) })
+
+    server.send(:handle, socket)
+
+    expect(MessagePack.unpack(socket.output)["status"]).to eq(0)
+  end
+
+  class FakeSocket
+    attr_reader :output
+
+    def initialize(input)
+      @input = input
+      @output = +""
+    end
+
+    def read = @input
+
+    def write(payload)
+      @output << payload
+    end
+
+    def close; end
+  end
 end

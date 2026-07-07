@@ -63,8 +63,9 @@ module Kaisoku
     def doctor_command(argv)
       options = parse_common_options(argv)
       context = RuntimeContext.new(options)
+      preload = Preload::Server.new(configuration: context.configuration) if options[:preload]
 
-      puts Doctor.new(test_map: context.test_map).report
+      puts Doctor.new(test_map: context.test_map, preload_server: preload).report
       0
     end
 
@@ -73,21 +74,25 @@ module Kaisoku
     end
 
     def daemon_command(argv)
+      options = parse_daemon_options(argv)
       subcommand = argv.shift
-      options = parse_common_options(argv)
       Commands::DaemonCommand.new([subcommand] + argv, options).call
     end
 
+    def parse_daemon_options(argv)
+      options = default_options
+      parser = OptionParser.new do |opts|
+        opts.on("--adapter NAME") { |value| options[:adapter] = value }
+        opts.on("--map PATH") { |value| options[:map_path] = value }
+        opts.on("--root PATH") { |value| options[:project_root] = value }
+        opts.on("--socket PATH") { |value| options[:socket_path] = value }
+      end
+      parser.order!(argv)
+      options
+    end
+
     def parse_common_options(argv)
-      options = {
-        adapter: "rspec",
-        project_root: Dir.pwd,
-        all: false,
-        failed: false,
-        predictive: false,
-        reporter: "console",
-        workers: 1
-      }
+      options = default_options
       parser = OptionParser.new do |opts|
         opts.on("--adapter NAME") { |value| options[:adapter] = value }
         opts.on("--map PATH") { |value| options[:map_path] = value }
@@ -98,6 +103,7 @@ module Kaisoku
         opts.on("--reporter FORMAT") { |value| options[:reporter] = value }
         opts.on("--workers N", Integer) { |value| options[:workers] = value }
         opts.on("--socket PATH") { |value| options[:socket_path] = value }
+        opts.on("--preload") { options[:preload] = true }
         yield opts, options if block_given?
       end
 
@@ -105,12 +111,24 @@ module Kaisoku
       options
     end
 
+    def default_options
+      {
+        adapter: "rspec",
+        project_root: Dir.pwd,
+        all: false,
+        failed: false,
+        predictive: false,
+        reporter: "console",
+        workers: 1
+      }
+    end
+
     def usage
       <<~USAGE
         Usage:
           kaisoku run [changed paths] [--all] [--failed] [--adapter rspec|minitest] [--workers N]
           kaisoku watch [paths] [--adapter rspec|minitest] [--interval SECONDS]
-          kaisoku map build [paths] [--adapter rspec|minitest]
+          kaisoku map build|export|import [paths] [--adapter rspec|minitest]
           kaisoku doctor [--map PATH]
           kaisoku eval --total N --selected N
       USAGE
