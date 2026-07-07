@@ -19,13 +19,14 @@ module Kaisoku
       ".tool-versions"
     ].freeze
 
-    attr_reader :project_root, :map_path, :adapter, :track_paths
+    attr_reader :project_root, :map_path, :adapter, :track_paths, :method_level_threshold
 
-    def initialize(project_root: Dir.pwd, map_path: nil, adapter: "rspec", track_paths: [])
+    def initialize(project_root: Dir.pwd, map_path: nil, adapter: "rspec", track_paths: [], method_level_threshold: 20)
       @project_root = File.expand_path(project_root)
       @map_path = map_path || File.join(@project_root, ".kaisoku", "map.db")
       @adapter = adapter.to_s
       @track_paths = track_paths.map { |path| File.expand_path(path, @project_root) }
+      @method_level_threshold = method_level_threshold.to_i
     end
 
     def relative_path(path)

@@ -4,7 +4,7 @@ require "stringio"
 
 RSpec.describe "Kaisoku hardening" do
   it "falls back to file-level dependencies when method-level keys miss" do
-    config = tmp_config(@root)
+    config = tmp_config(@root, method_level_threshold: 1)
     path = write_file(@root, "lib/user.rb", <<~RUBY)
       class User
         def name

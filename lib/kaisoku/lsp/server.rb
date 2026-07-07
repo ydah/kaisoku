@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require "uri"
+
 module Kaisoku
   module LSP
     class Server
@@ -24,6 +26,8 @@ module Kaisoku
           respond(message["id"], nil)
         when "textDocument/didSave"
           publish_diagnostics(message)
+        when "textDocument/codeLens"
+          respond(message["id"], code_lenses(message))
         end
       end
 
@@ -61,14 +65,35 @@ module Kaisoku
         }]
       end
 
+      def code_lenses(message)
+        uri = message.dig("params", "textDocument", "uri")
+        selection = selection_for(uri_to_path(uri))
+        [{
+          range: {
+            start: { line: 0, character: 0 },
+            end: { line: 0, character: 0 }
+          },
+          command: {
+            title: "Kaisoku: #{selection.count} selected test entities",
+            command: "kaisoku.showSelection",
+            arguments: [selection.entities.map(&:id), selection.reason]
+          }
+        }]
+      end
+
       def capabilities
-        { capabilities: { textDocumentSync: { save: true } } }
+        {
+          capabilities: {
+            textDocumentSync: { save: true },
+            codeLensProvider: { resolveProvider: false }
+          }
+        }
       end
 
       def uri_to_path(uri)
         return uri unless uri&.start_with?("file://")
 
-        uri.sub("file://", "")
+        URI.decode_www_form_component(uri.sub("file://", ""))
       end
     end
   end

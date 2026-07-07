@@ -12,7 +12,8 @@ module Kaisoku
       @configuration ||= Configuration.new(
         project_root: options[:project_root],
         map_path: options[:map_path],
-        adapter: options[:adapter]
+        adapter: options[:adapter],
+        method_level_threshold: options[:method_level_threshold] || 20
       )
     end
 

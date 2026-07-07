@@ -1,24 +1,29 @@
 # frozen_string_literal: true
 
+require_relative "rails/integration"
+
 module Kaisoku
   class Worker
-    def initialize(adapter:, collector: CoverageCollector.new)
+    def initialize(adapter:, collector: CoverageCollector.new, rails_integration: nil)
       @adapter = adapter
       @collector = collector
+      @rails_integration = rails_integration || Rails::Integration.new(configuration: adapter.configuration)
     end
 
     def run(entity)
       payload = {}
       collection = CoverageCollector::Result.new(dependencies: {}, skipped: true, reason: nil)
 
-      @adapter.run([entity], reporter: nil) do |event, lifecycle_entity, lifecycle_payload = {}|
-        case event
-        when :entity_started
-          @collector.start_entity
-        when :entity_finished
-          collection = @collector.finish_entity
-          payload = lifecycle_payload
-          entity = lifecycle_entity
+      @rails_integration.wrap_reloader do
+        @adapter.run([entity], reporter: nil) do |event, lifecycle_entity, lifecycle_payload = {}|
+          case event
+          when :entity_started
+            @collector.start_entity
+          when :entity_finished
+            collection = @collector.finish_entity
+            payload = lifecycle_payload
+            entity = lifecycle_entity
+          end
         end
       end
 

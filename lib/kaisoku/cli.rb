@@ -119,6 +119,7 @@ module Kaisoku
         opts.on("--predictive") { options[:predictive] = true }
         opts.on("--reporter FORMAT") { |value| options[:reporter] = value }
         opts.on("--workers N", Integer) { |value| options[:workers] = value }
+        opts.on("--method-threshold N", Integer) { |value| options[:method_level_threshold] = value }
         opts.on("--socket PATH") { |value| options[:socket_path] = value }
         opts.on("--preload") { options[:preload] = true }
         yield opts, options if block_given?
@@ -143,7 +144,7 @@ module Kaisoku
     def usage
       <<~USAGE
         Usage:
-          kaisoku run [changed paths] [--all] [--failed] [--adapter rspec|minitest|test-unit|cucumber] [--workers N]
+          kaisoku run [changed paths] [--all] [--failed] [--adapter rspec|minitest|test-unit|cucumber] [--workers N] [--method-threshold N]
           kaisoku watch [paths] [--adapter rspec|minitest|test-unit|cucumber] [--interval SECONDS] [--watcher listen|poll]
           kaisoku map build|export|import|hot [paths] [--adapter rspec|minitest|test-unit|cucumber]
           kaisoku doctor [--map PATH]

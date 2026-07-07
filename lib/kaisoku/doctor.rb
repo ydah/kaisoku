@@ -36,7 +36,11 @@ module Kaisoku
       return "preload: unavailable" unless @preload_server
 
       status = @preload_server.status
-      "preload: generation=#{status[:generation]}, loaded_files=#{status[:loaded_files]}, last_restart=#{status[:last_restart_reason]}"
+      line = "preload: generation=#{status[:generation]}, loaded_files=#{status[:loaded_files]}, " \
+             "last_restart=#{status[:last_restart_reason]}"
+      return line if status[:healthy]
+
+      "#{line}, disabled=#{status[:disabled_reason]}"
     end
   end
 end

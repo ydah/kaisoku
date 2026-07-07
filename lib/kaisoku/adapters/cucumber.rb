@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require "stringio"
+
 module Kaisoku
   module Adapters
     class CucumberAdapter < Adapter
@@ -15,7 +17,7 @@ module Kaisoku
         entities.each do |entity|
           started_at = monotonic_milliseconds
           lifecycle.call(:entity_started, entity, {})
-          ok = system("cucumber", execution_target(entity))
+          ok = run_cucumber(execution_target(entity))
           lifecycle.call(:entity_finished, entity, result_payload(ok, started_at))
         end
       end
@@ -57,6 +59,24 @@ module Kaisoku
 
       def execution_target(entity)
         "#{configuration.absolute_path(entity.file)}:#{entity.line || 1}"
+      end
+
+      def run_cucumber(target)
+        return system("cucumber", target) unless cucumber_cli_available?
+
+        output = StringIO.new
+        error = StringIO.new
+        status = ::Cucumber::Cli::Main.execute([target], output, error)
+        status.respond_to?(:zero?) ? status.zero? : status == true
+      end
+
+      def cucumber_cli_available?
+        return true if defined?(::Cucumber::Cli::Main)
+
+        require "cucumber/cli/main"
+        true
+      rescue LoadError
+        false
       end
 
       def result_payload(ok, started_at)

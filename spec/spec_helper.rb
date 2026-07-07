@@ -12,11 +12,12 @@ module KaisokuSpecHelpers
     absolute
   end
 
-  def tmp_config(root, adapter: "rspec")
+  def tmp_config(root, adapter: "rspec", method_level_threshold: 20)
     Kaisoku::Configuration.new(
       project_root: root,
       map_path: File.join(root, ".kaisoku", "map.db"),
-      adapter: adapter
+      adapter: adapter,
+      method_level_threshold: method_level_threshold
     )
   end
 end

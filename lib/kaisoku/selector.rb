@@ -7,7 +7,8 @@ module Kaisoku
       configuration: Configuration.new,
       checksum: Checksum.new,
       static_analyzer: StaticAnalysis::Analyzer.new(configuration: configuration),
-      rails_integration: Rails::Integration.new(configuration: configuration)
+      rails_integration: Rails::Integration.new(configuration: configuration),
+      hybrid_policy: nil
     )
       @test_map = test_map
       @configuration = configuration
@@ -15,6 +16,7 @@ module Kaisoku
       @static_analyzer = static_analyzer
       @method_map = MethodMap.new(configuration: configuration)
       @rails_integration = rails_integration
+      @hybrid_policy = hybrid_policy || HybridPolicy.new(test_map: test_map, configuration: configuration)
     end
 
     def select(changed_paths:, all_entities:)
@@ -110,7 +112,7 @@ module Kaisoku
 
     def affected_entities(path)
       method_keys = changed_method_keys(path)
-      unless method_keys.empty?
+      if !method_keys.empty? && @hybrid_policy.method_level?(path)
         entities = @test_map.entities_for_dependency_keys(method_keys, adapter: @configuration.adapter)
         return entities unless entities.empty?
       end

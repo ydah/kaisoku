@@ -45,6 +45,20 @@ module Kaisoku
         @db.execute(sql, bind).map { |row| entity_from_row(row) }
       end
 
+      def dependency_entity_count(path, adapter: nil)
+        file = configuration.relative_path(path)
+        adapter_clause = adapter ? "AND entities.adapter = ?" : ""
+        bind = adapter ? [file, adapter.to_s] : [file]
+        sql = <<~SQL
+          SELECT COUNT(DISTINCT deps.entity_id)
+          FROM deps
+          INNER JOIN entities ON entities.id = deps.entity_id
+          WHERE deps.dep_file = ?
+          #{adapter_clause}
+        SQL
+        @db.get_first_value(sql, bind).to_i
+      end
+
       def entities_with_dependency_prefixes(prefixes, adapter: nil)
         return [] if prefixes.empty?
 

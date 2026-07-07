@@ -22,7 +22,7 @@ change, and falls back to all tests when it cannot preserve safety.
 exe/kaisoku map build
 exe/kaisoku map hot --threshold 20
 exe/kaisoku run app/models/user.rb
-exe/kaisoku run --all --workers 4
+exe/kaisoku run --all --workers 4 --method-threshold 20
 exe/kaisoku watch app lib spec
 exe/kaisoku doctor --preload
 exe/kaisoku eval --total 100 --selected 12 --ci

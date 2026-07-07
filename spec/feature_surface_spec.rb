@@ -25,7 +25,7 @@ RSpec.describe "Kaisoku feature surface" do
   it "adds static analysis diagnostics before safe fallback" do
     write_file(@root, "lib/user.rb", "class User\nend\n")
     write_file(@root, "spec/user_spec.rb", "RSpec.describe User do\nend\n")
-    config = tmp_config(@root)
+    config = tmp_config(@root, method_level_threshold: 1)
     map = Kaisoku::TestMap.new(configuration: config)
     entity = Kaisoku::Entity.new(adapter: "rspec", identifier: "spec/other_spec.rb[file]", file: "spec/other_spec.rb")
     map.upsert_entity(entity)
@@ -40,7 +40,7 @@ RSpec.describe "Kaisoku feature surface" do
   end
 
   it "uses method-level dependencies for changed Ruby methods" do
-    config = tmp_config(@root)
+    config = tmp_config(@root, method_level_threshold: 1)
     path = write_file(@root, "lib/user.rb", <<~RUBY)
       class User
         def a
@@ -77,6 +77,35 @@ RSpec.describe "Kaisoku feature surface" do
     )
 
     expect(selection.entities.map(&:id)).to eq([entity_a.id])
+  end
+
+  it "uses file-level dependencies below the HyRTS method threshold" do
+    config = tmp_config(@root, method_level_threshold: 3)
+    path = write_file(@root, "lib/user.rb", <<~RUBY)
+      class User
+        def a = 1
+        def b = 2
+      end
+    RUBY
+    checksums = Kaisoku::MethodMap.new(configuration: config).checksums("lib/user.rb")
+    map = Kaisoku::TestMap.new(configuration: config)
+    entity_a = Kaisoku::Entity.new(adapter: "rspec", identifier: "spec/a_spec.rb[A]", file: "spec/a_spec.rb")
+    entity_b = Kaisoku::Entity.new(adapter: "rspec", identifier: "spec/b_spec.rb[B]", file: "spec/b_spec.rb")
+    map.replace_dependencies(entity_a, { "lib/user.rb" => Kaisoku::Checksum.new.digest(path), "lib/user.rb#a" => checksums["lib/user.rb#a"] })
+    map.replace_dependencies(entity_b, { "lib/user.rb" => Kaisoku::Checksum.new.digest(path), "lib/user.rb#b" => checksums["lib/user.rb#b"] })
+    write_file(@root, "lib/user.rb", <<~RUBY)
+      class User
+        def a = 10
+        def b = 2
+      end
+    RUBY
+
+    selection = Kaisoku::Selector.new(test_map: map, configuration: config).select(
+      changed_paths: ["lib/user.rb"],
+      all_entities: [entity_a, entity_b]
+    )
+
+    expect(selection.entities.map(&:id)).to contain_exactly(entity_a.id, entity_b.id)
   end
 
   it "narrows Rails schema changes to DB-dependent mapped tests" do
