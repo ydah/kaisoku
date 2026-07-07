@@ -1,8 +1,36 @@
 # frozen_string_literal: true
 
+require "fileutils"
 require "kaisoku"
+require "tmpdir"
+
+module KaisokuSpecHelpers
+  def write_file(root, path, content)
+    absolute = File.join(root, path)
+    FileUtils.mkdir_p(File.dirname(absolute))
+    File.write(absolute, content)
+    absolute
+  end
+
+  def tmp_config(root, adapter: "rspec")
+    Kaisoku::Configuration.new(
+      project_root: root,
+      map_path: File.join(root, ".kaisoku", "map.db"),
+      adapter: adapter
+    )
+  end
+end
 
 RSpec.configure do |config|
+  config.include KaisokuSpecHelpers
+
+  config.around do |example|
+    Dir.mktmpdir("kaisoku-spec") do |root|
+      @root = root
+      example.run
+    end
+  end
+
   # Enable flags like --only-failures and --next-failure
   config.example_status_persistence_file_path = ".rspec_status"
 
