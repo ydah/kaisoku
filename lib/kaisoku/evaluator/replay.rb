@@ -17,6 +17,7 @@ module Kaisoku
         :fallback,
         :safety_violations,
         :precision,
+        :apfd,
         :changed_files,
         keyword_init: true
       )
@@ -71,6 +72,7 @@ module Kaisoku
               fallback: selected.fallback?,
               safety_violations: violations,
               precision: Metrics.precision(selected_ids: selected.executed_ids, relevant_ids: full.failed_ids),
+              apfd: Metrics.apfd(order: selected.executed_ids, fault_detectors: fault_detectors(full.failed_ids)),
               changed_files: changed
             )
           ensure
@@ -105,6 +107,10 @@ module Kaisoku
         output, status = Open3.capture2e(command, chdir: chdir)
         elapsed = Process.clock_gettime(Process::CLOCK_MONOTONIC) - started
         CommandResult.new(output: output, status: status.exitstatus, time: elapsed)
+      end
+
+      def fault_detectors(failed_ids)
+        failed_ids.to_h { |id| [id, [id]] }
       end
     end
   end

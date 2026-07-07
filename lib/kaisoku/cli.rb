@@ -28,6 +28,10 @@ module Kaisoku
         eval_command(@argv)
       when "daemon"
         daemon_command(@argv)
+      when "preload"
+        preload_command(@argv)
+      when "lsp"
+        lsp_command(@argv)
       when "help", "--help", "-h"
         puts usage
         0
@@ -78,6 +82,18 @@ module Kaisoku
       options = parse_daemon_options(argv)
       subcommand = argv.shift
       Commands::DaemonCommand.new([subcommand] + argv, options).call
+    end
+
+    def preload_command(argv)
+      options = parse_daemon_options(argv)
+      subcommand = argv.shift
+      Commands::PreloadCommand.new([subcommand] + argv, options).call
+    end
+
+    def lsp_command(argv)
+      options = parse_common_options(argv)
+      context = RuntimeContext.new(options)
+      LSP::Server.new(configuration: context.configuration).start
     end
 
     def parse_daemon_options(argv)
@@ -132,6 +148,8 @@ module Kaisoku
           kaisoku map build|export|import [paths] [--adapter rspec|minitest|test-unit|cucumber]
           kaisoku doctor [--map PATH]
           kaisoku eval --total N --selected N
+          kaisoku preload start|status|refresh [paths]
+          kaisoku lsp
       USAGE
     end
   end

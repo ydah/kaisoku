@@ -12,6 +12,7 @@ module Kaisoku
           "=== Kaisoku Evaluation Report (#{@results.length} commits) ===",
           "Safety violations : #{safety_violations}",
           "Precision         : #{format("%.1f%%", precision * 100)}",
+          "APFD              : #{format("%.2f", apfd)}",
           "E2E time ratio    : #{format("%.1f%%", e2e_time_ratio * 100)}",
           "Fallback commits  : #{fallback_count}/#{@results.length}",
           diagnostics
@@ -35,6 +36,12 @@ module Kaisoku
         return 0.0 if full.zero?
 
         @results.sum(&:selected_time) / full
+      end
+
+      def apfd
+        return 1.0 if @results.empty?
+
+        @results.sum { |result| result.apfd || 1.0 } / @results.length
       end
 
       def fallback_count

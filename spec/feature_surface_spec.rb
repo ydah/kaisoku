@@ -79,6 +79,24 @@ RSpec.describe "Kaisoku feature surface" do
     expect(selection.entities.map(&:id)).to eq([entity_a.id])
   end
 
+  it "narrows Rails schema changes to DB-dependent mapped tests" do
+    config = tmp_config(@root)
+    write_file(@root, "config/application.rb", "module TestApp\nend\n")
+    model = write_file(@root, "app/models/user.rb", "class User\nend\n")
+    db_entity = Kaisoku::Entity.new(adapter: "rspec", identifier: "spec/models/user_spec.rb[User]", file: "spec/models/user_spec.rb")
+    other_entity = Kaisoku::Entity.new(adapter: "rspec", identifier: "spec/lib/foo_spec.rb[Foo]", file: "spec/lib/foo_spec.rb")
+    map = Kaisoku::TestMap.new(configuration: config)
+    map.replace_dependencies(db_entity, { "app/models/user.rb" => Kaisoku::Checksum.new.digest(model) })
+    map.upsert_entity(other_entity)
+
+    selection = Kaisoku::Selector.new(test_map: map, configuration: config).select(
+      changed_paths: ["db/schema.rb"],
+      all_entities: [db_entity, other_entity]
+    )
+
+    expect(selection.entities.map(&:id)).to eq([db_entity.id])
+  end
+
   it "discovers RSpec groups and minitest classes" do
     write_file(@root, "spec/user_spec.rb", "RSpec.describe User do\nend\n")
     write_file(@root, "test/user_test.rb", "class UserTest < Minitest::Test\nend\n")

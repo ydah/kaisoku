@@ -1,5 +1,8 @@
 # frozen_string_literal: true
 
+require "json"
+require "stringio"
+
 RSpec.describe "Kaisoku operations" do
   it "renders replay reports" do
     result = Kaisoku::Evaluator::Replay::Result.new(
@@ -10,13 +13,15 @@ RSpec.describe "Kaisoku operations" do
       selected_time: 2.0,
       fallback: true,
       safety_violations: ["rspec:spec/user_spec.rb[User]"],
-      precision: 0.5
+      precision: 0.5,
+      apfd: 0.75
     )
 
     report = Kaisoku::Evaluator::Report.new([result]).render
 
     expect(report).to include("Safety violations : 1")
     expect(report).to include("Precision         : 50.0%")
+    expect(report).to include("APFD              : 0.75")
     expect(report).to include("E2E time ratio    : 20.0%")
   end
 
@@ -105,6 +110,43 @@ RSpec.describe "Kaisoku operations" do
     server.send(:handle, socket)
 
     expect(MessagePack.unpack(socket.output)["status"]).to eq(0)
+  end
+
+  it "handles preload daemon protocol requests" do
+    server = Kaisoku::Preload::Server.new(configuration: tmp_config(@root))
+    daemon = Kaisoku::Preload::Daemon.new(socket_path: "/tmp/unused", server: server)
+    socket = FakeSocket.new(MessagePack.pack("command" => "refresh", "changed_paths" => ["config/routes.rb"]))
+
+    daemon.send(:handle, socket)
+    response = MessagePack.unpack(socket.output)
+
+    expect(response["ok"]).to be(true)
+    expect(response["refreshed"]).to be(true)
+  end
+
+  it "responds to LSP initialize and save diagnostics" do
+    input = lsp_input(
+      { jsonrpc: "2.0", id: 1, method: "initialize", params: {} },
+      {
+        jsonrpc: "2.0",
+        method: "textDocument/didSave",
+        params: { textDocument: { uri: "file://#{File.join(@root, "lib/user.rb")}" } }
+      }
+    )
+    output = StringIO.new
+    config = tmp_config(@root)
+
+    Kaisoku::LSP::Server.new(configuration: config, io: Kaisoku::LSP::MessageIO.new(input: input, output: output)).start
+
+    expect(output.string).to include("textDocumentSync")
+    expect(output.string).to include("publishDiagnostics")
+  end
+
+  def lsp_input(*messages)
+    StringIO.new(messages.map do |message|
+      json = JSON.generate(message)
+      "Content-Length: #{json.bytesize}\r\n\r\n#{json}"
+    end.join)
   end
 
   class FakeSocket

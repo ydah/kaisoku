@@ -44,6 +44,24 @@ module Kaisoku
         SQL
         @db.execute(sql, bind).map { |row| entity_from_row(row) }
       end
+
+      def entities_with_dependency_prefixes(prefixes, adapter: nil)
+        return [] if prefixes.empty?
+
+        clauses = prefixes.map { "deps.dep_file LIKE ?" }.join(" OR ")
+        bind = prefixes.map { |prefix| "#{prefix}%" }
+        adapter_clause = adapter ? "AND entities.adapter = ?" : ""
+        bind << adapter.to_s if adapter
+        sql = <<~SQL
+          SELECT DISTINCT entities.*
+          FROM entities
+          INNER JOIN deps ON deps.entity_id = entities.id
+          WHERE (#{clauses})
+          #{adapter_clause}
+          ORDER BY entities.file ASC, entities.identifier ASC
+        SQL
+        @db.execute(sql, bind).map { |row| entity_from_row(row) }
+      end
     end
   end
 end

@@ -5,6 +5,7 @@ module Kaisoku
     class Integration
       DB_PATTERNS = %w[db/schema.rb db/structure.sql db/migrate/**].freeze
       ROUTE_PATTERNS = %w[config/routes.rb config/routes/**].freeze
+      DB_DEPENDENCY_PREFIXES = %w[app/models db/ config/database].freeze
 
       def initialize(configuration: Configuration.new)
         @configuration = configuration
@@ -17,6 +18,20 @@ module Kaisoku
       def boot_impact_file?(path)
         relative = @configuration.relative_path(path)
         patterns.any? { |pattern| File.fnmatch?(pattern, relative, File::FNM_PATHNAME) }
+      end
+
+      def database_change?(path)
+        relative = @configuration.relative_path(path)
+        DB_PATTERNS.any? { |pattern| File.fnmatch?(pattern, relative, File::FNM_PATHNAME) }
+      end
+
+      def route_change?(path)
+        relative = @configuration.relative_path(path)
+        ROUTE_PATTERNS.any? { |pattern| File.fnmatch?(pattern, relative, File::FNM_PATHNAME) }
+      end
+
+      def db_dependency_prefixes
+        DB_DEPENDENCY_PREFIXES
       end
 
       def database_name(base_name, worker_index)

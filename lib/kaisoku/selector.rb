@@ -6,13 +6,15 @@ module Kaisoku
       test_map:,
       configuration: Configuration.new,
       checksum: Checksum.new,
-      static_analyzer: StaticAnalysis::Analyzer.new(configuration: configuration)
+      static_analyzer: StaticAnalysis::Analyzer.new(configuration: configuration),
+      rails_integration: Rails::Integration.new(configuration: configuration)
     )
       @test_map = test_map
       @configuration = configuration
       @checksum = checksum
       @static_analyzer = static_analyzer
       @method_map = MethodMap.new(configuration: configuration)
+      @rails_integration = rails_integration
     end
 
     def select(changed_paths:, all_entities:)
@@ -32,6 +34,9 @@ module Kaisoku
 
       boot_files = paths.select { |path| @configuration.boot_impact_file?(path) }
       unless boot_files.empty?
+        rails_selection = rails_boot_selection(boot_files, entities)
+        return rails_selection if rails_selection
+
         return Selection.all(
           entities: entities,
           reason: "boot-impact file changed: #{boot_files.join(", ")}"
@@ -128,6 +133,21 @@ module Kaisoku
       return [] if tests.empty?
 
       ["static analysis found conventional tests: #{tests.join(", ")}; falling back to all tests for safety"]
+    end
+
+    def rails_boot_selection(paths, all_entities)
+      return nil unless paths.any? { |path| @rails_integration.database_change?(path) }
+
+      db_entities = @test_map.entities_with_dependency_prefixes(
+        @rails_integration.db_dependency_prefixes,
+        adapter: @configuration.adapter
+      )
+      return nil if db_entities.empty?
+
+      Selection.new(
+        entities: db_entities & all_entities,
+        reason: "Rails database-impact file changed: #{paths.join(", ")}"
+      )
     end
   end
 end
