@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require "optparse"
+
 module Kaisoku
   module Commands
     class MapCommand
@@ -14,8 +16,9 @@ module Kaisoku
         return build if subcommand == "build"
         return export if subcommand == "export"
         return import if subcommand == "import"
+        return hot if subcommand == "hot"
 
-        warn "usage: kaisoku map build|export|import [--adapter NAME] [--map PATH]"
+        warn "usage: kaisoku map build|export|import|hot [--adapter NAME] [--map PATH]"
         1
       end
 
@@ -44,6 +47,24 @@ module Kaisoku
         path = @argv.shift
         payload = path ? File.read(path) : $stdin.read
         @context.test_map.import_json(payload)
+        0
+      end
+
+      def hot
+        options = { threshold: 20, limit: 20 }
+        OptionParser.new do |opts|
+          opts.on("--threshold N", Integer) { |value| options[:threshold] = value }
+          opts.on("--limit N", Integer) { |value| options[:limit] = value }
+        end.parse!(@argv)
+
+        rows = @context.test_map.hot_files(
+          threshold: options[:threshold],
+          limit: options[:limit],
+          adapter: @options[:adapter]
+        )
+        return puts("no hot files at threshold #{options[:threshold]}") || 0 if rows.empty?
+
+        rows.each { |row| puts "#{row[:file]}\t#{row[:entity_count]} entities" }
         0
       end
 

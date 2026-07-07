@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require "fileutils"
+require "json"
 require "optparse"
 
 module Kaisoku
@@ -15,6 +17,7 @@ module Kaisoku
         return mutations(options) if options[:seed_mutations]
         return usage_error unless options[:total] && options[:selected]
 
+        write_json_report(options[:json_report], ratio_payload(options)) if options[:json_report]
         puts "Selection ratio: #{format("%.2f", selection_ratio(options) * 100)}%"
         puts "Reduction ratio: #{format("%.2f", reduction_ratio(options) * 100)}%"
         0
@@ -34,6 +37,7 @@ module Kaisoku
           opts.on("--seed-mutations N", Integer) { |value| options[:seed_mutations] = value }
           opts.on("--mutation-command COMMAND") { |value| options[:mutation_command] = value }
           opts.on("--mutation-path PATH") { |value| (options[:mutation_paths] ||= []) << value }
+          opts.on("--json-report PATH") { |value| options[:json_report] = value }
         end
         parser.parse!(@argv)
         options
@@ -45,12 +49,15 @@ module Kaisoku
       end
 
       def replay(options)
-        puts Replay.new(
+        replay = Replay.new(
           commits: options[:commits],
           branch: options[:branch] || "HEAD",
           full_command: options[:full_command] || "ruby -Ilib exe/kaisoku run --all --reporter json",
           selected_command: options[:selected_command] || "ruby -Ilib exe/kaisoku run --reporter json"
-        ).report
+        )
+        report = Report.new(replay.run)
+        write_json_report(options[:json_report], report.to_h) if options[:json_report]
+        puts report.render
         0
       end
 
@@ -67,6 +74,20 @@ module Kaisoku
 
       def reduction_ratio(options)
         Metrics.reduction_ratio(selected_count: options[:selected], total_count: options[:total])
+      end
+
+      def ratio_payload(options)
+        {
+          total_count: options[:total],
+          selected_count: options[:selected],
+          selection_ratio: selection_ratio(options),
+          reduction_ratio: reduction_ratio(options)
+        }
+      end
+
+      def write_json_report(path, payload)
+        FileUtils.mkdir_p(File.dirname(path))
+        File.write(path, JSON.pretty_generate(payload))
       end
     end
   end

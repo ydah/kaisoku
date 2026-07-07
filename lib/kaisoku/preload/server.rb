@@ -5,19 +5,22 @@ require "English"
 module Kaisoku
   module Preload
     class Server
-      attr_reader :generation, :last_restart_reason
+      attr_reader :generation, :last_restart_reason, :last_heartbeat_at, :worker_failures
 
       def initialize(configuration: Configuration.new, checksum: Checksum.new)
         @configuration = configuration
         @checksum = checksum
         @generation = 0
         @last_restart_reason = "initial boot"
+        @last_heartbeat_at = nil
+        @worker_failures = 0
         @loaded_checksums = {}
         boot!
       end
 
       def boot!
         @generation += 1
+        heartbeat!
         @loaded_checksums = loaded_file_checksums
       end
 
@@ -38,6 +41,7 @@ module Kaisoku
 
       def run
         refresh_if_needed([])
+        heartbeat!
         reader, writer = IO.pipe
         pid = fork do
           begin
@@ -51,8 +55,15 @@ module Kaisoku
         writer.close
         result = Marshal.load(reader)
         Process.wait(pid)
-        return result if $CHILD_STATUS.success?
+        if $CHILD_STATUS.success?
+          @worker_failures = 0
+          heartbeat!
+          return result
+        end
 
+        @worker_failures += 1
+        @last_restart_reason = "worker failure: status #{$CHILD_STATUS.exitstatus}"
+        boot!
         raise Error, "preload worker exited with status #{$CHILD_STATUS.exitstatus}"
       rescue StandardError
         raise
@@ -64,11 +75,18 @@ module Kaisoku
         {
           generation: generation,
           loaded_files: @loaded_checksums.length,
-          last_restart_reason: last_restart_reason
+          last_restart_reason: last_restart_reason,
+          last_heartbeat_at: last_heartbeat_at,
+          worker_failures: worker_failures,
+          healthy: true
         }
       end
 
       private
+
+      def heartbeat!
+        @last_heartbeat_at = Time.now.to_i
+      end
 
       def loaded_file_changed?(relative)
         return false unless @loaded_checksums.key?(relative)

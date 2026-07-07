@@ -40,6 +40,7 @@ Gem::Specification.new do |spec|
   spec.add_dependency "sqlite3", ">= 1.7"
   spec.add_dependency "msgpack", ">= 1.8"
   spec.add_dependency "listen", ">= 3.0"
+  spec.add_dependency "minitest", ">= 5.0"
 
   # For more information and examples about making a new gem, check out our
   # guide at: https://guides.rubygems.org/make-your-own-gem/

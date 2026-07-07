@@ -12,19 +12,21 @@ change, and falls back to all tests when it cannot preserve safety.
 - RSpec, minitest, test-unit, and Cucumber adapter boundaries
 - Fork-based parallel scheduling and failure-first prioritization
 - Watch mode, daemon RPC, console/TUI/JSON/JUnit reporters, and map export/import
-- Evaluation commands for selection metrics, commit replay, and simple mutation seeding
+- Hot-file diagnostics for HyRTS tuning and method-level fallback safety checks
+- Evaluation commands for selection metrics, JSON reports, commit replay, and simple mutation seeding
 - Preload integrity tracking, Rails-specific hooks, and inline snapshot matcher support
 
 ## Usage
 
 ```bash
 exe/kaisoku map build
+exe/kaisoku map hot --threshold 20
 exe/kaisoku run app/models/user.rb
 exe/kaisoku run --all --workers 4
 exe/kaisoku watch app lib spec
 exe/kaisoku doctor --preload
 exe/kaisoku eval --total 100 --selected 12
-exe/kaisoku eval --commits 20
+exe/kaisoku eval --commits 20 --json-report .kaisoku/eval-report.json
 ```
 
 Unsafe predictive mode is explicit:

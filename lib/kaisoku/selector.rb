@@ -108,7 +108,10 @@ module Kaisoku
 
     def affected_entities(path)
       method_keys = changed_method_keys(path)
-      return @test_map.entities_for_dependency_keys(method_keys, adapter: @configuration.adapter) unless method_keys.empty?
+      unless method_keys.empty?
+        entities = @test_map.entities_for_dependency_keys(method_keys, adapter: @configuration.adapter)
+        return entities unless entities.empty?
+      end
 
       @test_map.entities_for_changed_files([path], adapter: @configuration.adapter)
     end

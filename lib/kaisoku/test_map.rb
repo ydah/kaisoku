@@ -4,6 +4,7 @@ require "fileutils"
 require "sqlite3"
 require_relative "test_map/dependency_queries"
 require_relative "test_map/health"
+require_relative "test_map/hot_files"
 require_relative "test_map/schema"
 require_relative "test_map/snapshot"
 require_relative "test_map/stats"
@@ -12,6 +13,7 @@ module Kaisoku
   class TestMap
     include DependencyQueries
     include Health
+    include HotFiles
     include Snapshot
     include Stats
 

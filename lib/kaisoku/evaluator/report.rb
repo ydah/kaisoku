@@ -19,6 +19,18 @@ module Kaisoku
         ].join("\n")
       end
 
+      def to_h
+        {
+          commit_count: @results.length,
+          safety_violations: safety_violations,
+          precision: precision,
+          apfd: apfd,
+          e2e_time_ratio: e2e_time_ratio,
+          fallback_count: fallback_count,
+          commits: @results.map { |result| result_payload(result) }
+        }
+      end
+
       private
 
       def safety_violations
@@ -56,6 +68,21 @@ module Kaisoku
           result.safety_violations.map { |id| "#{result.commit}: missed #{id}" }
         end
         "Diagnostics       :\n#{lines.join("\n")}"
+      end
+
+      def result_payload(result)
+        {
+          commit: result.commit,
+          full_status: result.full_status,
+          selected_status: result.selected_status,
+          full_time: result.full_time,
+          selected_time: result.selected_time,
+          fallback: result.fallback,
+          safety_violations: Array(result.safety_violations),
+          precision: result.precision,
+          apfd: result.apfd,
+          changed_files: Array(result.changed_files)
+        }
       end
     end
   end

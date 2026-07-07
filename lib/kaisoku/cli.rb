@@ -145,7 +145,7 @@ module Kaisoku
         Usage:
           kaisoku run [changed paths] [--all] [--failed] [--adapter rspec|minitest|test-unit|cucumber] [--workers N]
           kaisoku watch [paths] [--adapter rspec|minitest|test-unit|cucumber] [--interval SECONDS] [--watcher listen|poll]
-          kaisoku map build|export|import [paths] [--adapter rspec|minitest|test-unit|cucumber]
+          kaisoku map build|export|import|hot [paths] [--adapter rspec|minitest|test-unit|cucumber]
           kaisoku doctor [--map PATH]
           kaisoku eval --total N --selected N
           kaisoku preload start|status|refresh [paths]
