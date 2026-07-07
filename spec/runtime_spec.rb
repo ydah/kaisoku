@@ -10,10 +10,12 @@ RSpec.describe "Kaisoku runtime" do
       file: "spec/failed_spec.rb",
       avg_duration_ms: 100,
       last_status: "failed",
-      last_failed_at: 20
+      last_failed_at: 20,
+      failure_count: 1
     )
+    flaky = Kaisoku::Entity.new(adapter: "rspec", identifier: "flaky", file: "spec/flaky_spec.rb", failure_count: 9)
 
-    expect(Kaisoku::Prioritizer.new.order([slow, fast, failed]).map(&:identifier)).to eq(%w[failed fast slow])
+    expect(Kaisoku::Prioritizer.new.order([slow, fast, failed, flaky]).map(&:identifier)).to eq(%w[failed flaky fast slow])
   end
 
   it "calculates evaluator metrics" do

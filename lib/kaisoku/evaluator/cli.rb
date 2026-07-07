@@ -12,6 +12,7 @@ module Kaisoku
       def call
         options = parse_options
         return replay(options) if options[:commits]
+        return mutations(options) if options[:seed_mutations]
         return usage_error unless options[:total] && options[:selected]
 
         puts "Selection ratio: #{format("%.2f", selection_ratio(options) * 100)}%"
@@ -30,6 +31,9 @@ module Kaisoku
           opts.on("--branch NAME") { |value| options[:branch] = value }
           opts.on("--full-command COMMAND") { |value| options[:full_command] = value }
           opts.on("--selected-command COMMAND") { |value| options[:selected_command] = value }
+          opts.on("--seed-mutations N", Integer) { |value| options[:seed_mutations] = value }
+          opts.on("--mutation-command COMMAND") { |value| options[:mutation_command] = value }
+          opts.on("--mutation-path PATH") { |value| (options[:mutation_paths] ||= []) << value }
         end
         parser.parse!(@argv)
         options
@@ -47,6 +51,13 @@ module Kaisoku
           full_command: options[:full_command] || "ruby -Ilib exe/kaisoku run --all",
           selected_command: options[:selected_command] || "ruby -Ilib exe/kaisoku run"
         ).report
+        0
+      end
+
+      def mutations(options)
+        command = options[:mutation_command] || "ruby -Ilib exe/kaisoku run --all"
+        paths = options[:mutation_paths] || ["lib"]
+        puts MutationSeeder.new(paths: paths, command: command, limit: options[:seed_mutations]).report
         0
       end
 

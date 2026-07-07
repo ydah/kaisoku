@@ -25,6 +25,7 @@ module Kaisoku
             avg_duration_ms INTEGER,
             last_status TEXT,
             last_failed_at INTEGER,
+            failure_count INTEGER NOT NULL DEFAULT 0,
             UNIQUE(adapter, identifier)
           );
 
@@ -39,6 +40,7 @@ module Kaisoku
 
           CREATE INDEX IF NOT EXISTS idx_deps_file ON deps(dep_file);
         SQL
+        add_column(db, "entities", "failure_count", "INTEGER NOT NULL DEFAULT 0")
       end
 
       def write_runtime_metadata(db, adapter:, configuration:)
@@ -67,6 +69,12 @@ module Kaisoku
         return "" unless File.file?(path)
 
         Digest::SHA256.file(path).hexdigest
+      end
+
+      def add_column(db, table, column, definition)
+        db.execute("ALTER TABLE #{table} ADD COLUMN #{column} #{definition}")
+      rescue SQLite3::SQLException
+        nil
       end
     end
   end

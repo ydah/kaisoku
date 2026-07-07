@@ -22,8 +22,15 @@ module Kaisoku
         result.entity.with_runtime(
           avg_duration_ms: result.payload[:duration_ms],
           last_status: result.status == "passed" ? "passed" : "failed",
-          last_failed_at: result.failed? ? Time.now.to_i : result.entity.last_failed_at
+          last_failed_at: result.failed? ? Time.now.to_i : result.entity.last_failed_at,
+          failure_count: failure_count(result)
         )
+      end
+
+      def failure_count(result)
+        return result.entity.failure_count unless result.failed?
+
+        result.entity.failure_count.to_i + 1
       end
 
       def persist_dependencies(entity, result)

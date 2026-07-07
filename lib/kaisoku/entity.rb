@@ -9,9 +9,19 @@ module Kaisoku
     :avg_duration_ms,
     :last_status,
     :last_failed_at,
+    :failure_count,
     keyword_init: true
   )
-    def initialize(adapter:, identifier:, file:, line: nil, avg_duration_ms: nil, last_status: nil, last_failed_at: nil)
+    def initialize(
+      adapter:,
+      identifier:,
+      file:,
+      line: nil,
+      avg_duration_ms: nil,
+      last_status: nil,
+      last_failed_at: nil,
+      failure_count: 0
+    )
       super(
         adapter: adapter.to_s,
         identifier: identifier.to_s,
@@ -19,7 +29,8 @@ module Kaisoku
         line: line,
         avg_duration_ms: avg_duration_ms,
         last_status: last_status,
-        last_failed_at: last_failed_at
+        last_failed_at: last_failed_at,
+        failure_count: failure_count.to_i
       )
     end
 
@@ -31,7 +42,12 @@ module Kaisoku
       last_status == "failed"
     end
 
-    def with_runtime(avg_duration_ms: self.avg_duration_ms, last_status: self.last_status, last_failed_at: self.last_failed_at)
+    def with_runtime(
+      avg_duration_ms: self.avg_duration_ms,
+      last_status: self.last_status,
+      last_failed_at: self.last_failed_at,
+      failure_count: self.failure_count
+    )
       self.class.new(
         adapter: adapter,
         identifier: identifier,
@@ -39,7 +55,8 @@ module Kaisoku
         line: line,
         avg_duration_ms: avg_duration_ms,
         last_status: last_status,
-        last_failed_at: last_failed_at
+        last_failed_at: last_failed_at,
+        failure_count: failure_count
       )
     end
 

@@ -68,6 +68,10 @@ module Kaisoku
           RSpecAdapter.new(configuration: configuration)
         when "minitest"
           MinitestAdapter.new(configuration: configuration)
+        when "test-unit"
+          TestUnitAdapter.new(configuration: configuration)
+        when "cucumber"
+          CucumberAdapter.new(configuration: configuration)
         else
           raise Error, "unknown adapter: #{name}"
         end

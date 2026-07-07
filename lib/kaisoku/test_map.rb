@@ -14,7 +14,6 @@ module Kaisoku
     include Stats
 
     SCHEMA_VERSION = "1"
-
     attr_reader :configuration, :path
 
     def initialize(path: nil, configuration: Configuration.new)
@@ -30,14 +29,15 @@ module Kaisoku
 
     def upsert_entity(entity)
       sql = <<~SQL
-        INSERT INTO entities (adapter, identifier, file, line, avg_duration_ms, last_status, last_failed_at)
-        VALUES (?, ?, ?, ?, ?, ?, ?)
+        INSERT INTO entities (adapter, identifier, file, line, avg_duration_ms, last_status, last_failed_at, failure_count)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
         ON CONFLICT(adapter, identifier) DO UPDATE SET
           file = excluded.file,
           line = excluded.line,
           avg_duration_ms = COALESCE(excluded.avg_duration_ms, entities.avg_duration_ms),
           last_status = COALESCE(excluded.last_status, entities.last_status),
-          last_failed_at = COALESCE(excluded.last_failed_at, entities.last_failed_at)
+          last_failed_at = COALESCE(excluded.last_failed_at, entities.last_failed_at),
+          failure_count = excluded.failure_count
       SQL
       @db.execute(
         sql,
@@ -48,7 +48,8 @@ module Kaisoku
           entity.line,
           entity.avg_duration_ms,
           entity.last_status,
-          entity.last_failed_at
+          entity.last_failed_at,
+          entity.failure_count
         ]
       )
 
@@ -187,7 +188,8 @@ module Kaisoku
         line: row["line"],
         avg_duration_ms: row["avg_duration_ms"],
         last_status: row["last_status"],
-        last_failed_at: row["last_failed_at"]
+        last_failed_at: row["last_failed_at"],
+        failure_count: row["failure_count"]
       )
     end
 

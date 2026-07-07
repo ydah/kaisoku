@@ -31,6 +31,7 @@ module Kaisoku
           avg_duration_ms: entity.avg_duration_ms,
           last_status: entity.last_status,
           last_failed_at: entity.last_failed_at,
+          failure_count: entity.failure_count,
           dependencies: dependencies_for(entity)
         }
       end
@@ -43,7 +44,8 @@ module Kaisoku
           line: row["line"],
           avg_duration_ms: row["avg_duration_ms"],
           last_status: row["last_status"],
-          last_failed_at: row["last_failed_at"]
+          last_failed_at: row["last_failed_at"],
+          failure_count: row["failure_count"]
         )
       end
     end

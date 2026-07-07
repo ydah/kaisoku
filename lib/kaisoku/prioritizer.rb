@@ -7,6 +7,7 @@ module Kaisoku
         [
           entity.failed? ? 0 : 1,
           -(entity.last_failed_at || 0),
+          -entity.failure_count.to_i,
           entity.avg_duration_ms || Float::INFINITY,
           entity.file,
           entity.identifier

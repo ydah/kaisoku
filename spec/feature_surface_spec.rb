@@ -50,6 +50,17 @@ RSpec.describe "Kaisoku feature surface" do
     expect(minitest.discover.first.identifier).to eq("test/user_test.rb[UserTest]")
   end
 
+  it "discovers cucumber scenarios and test-unit files" do
+    write_file(@root, "features/user.feature", "Feature: user\n  Scenario: signs in\n")
+    write_file(@root, "test/user_test.rb", "class UserTest\nend\n")
+
+    cucumber = Kaisoku::Adapters::CucumberAdapter.new(configuration: tmp_config(@root, adapter: "cucumber"))
+    test_unit = Kaisoku::Adapters::TestUnitAdapter.new(configuration: tmp_config(@root, adapter: "test-unit"))
+
+    expect(cucumber.discover.first.identifier).to eq("features/user.feature[signs in]")
+    expect(test_unit.discover.first.adapter).to eq("test-unit")
+  end
+
   it "renders replay reports" do
     result = Kaisoku::Evaluator::Replay::Result.new(
       commit: "abc",
@@ -64,6 +75,13 @@ RSpec.describe "Kaisoku feature surface" do
 
     expect(report).to include("Safety violations : 1")
     expect(report).to include("E2E time ratio    : 20.0%")
+  end
+
+  it "generates simple mutation candidates" do
+    seeder = Kaisoku::Evaluator::MutationSeeder.new(paths: [], command: "true")
+    mutations = seeder.mutations_for_source("user.rb", "active = true\nmissing = nil\n")
+
+    expect(mutations.map(&:replacement)).to include("false")
   end
 
   it "tracks preload server generations" do

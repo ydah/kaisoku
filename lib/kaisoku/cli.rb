@@ -126,9 +126,9 @@ module Kaisoku
     def usage
       <<~USAGE
         Usage:
-          kaisoku run [changed paths] [--all] [--failed] [--adapter rspec|minitest] [--workers N]
-          kaisoku watch [paths] [--adapter rspec|minitest] [--interval SECONDS]
-          kaisoku map build|export|import [paths] [--adapter rspec|minitest]
+          kaisoku run [changed paths] [--all] [--failed] [--adapter rspec|minitest|test-unit|cucumber] [--workers N]
+          kaisoku watch [paths] [--adapter rspec|minitest|test-unit|cucumber] [--interval SECONDS]
+          kaisoku map build|export|import [paths] [--adapter rspec|minitest|test-unit|cucumber]
           kaisoku doctor [--map PATH]
           kaisoku eval --total N --selected N
       USAGE
