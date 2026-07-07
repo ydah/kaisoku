@@ -63,13 +63,23 @@ RSpec.describe "Kaisoku runtime" do
     )
     map.upsert_entity(entity)
 
-    selection = Kaisoku::CLI.new([]).send(
+    command = Kaisoku::Commands::RunCommand.new(
+      [],
+      {
+        adapter: "rspec",
+        project_root: @root,
+        map_path: File.join(@root, ".kaisoku", "map.db"),
+        all: false,
+        failed: false,
+        predictive: true,
+        reporter: "console",
+        workers: 1
+      }
+    )
+    selection = command.send(
       :build_run_selection,
       [],
-      { adapter: "rspec", all: false, failed: false, predictive: true },
-      map,
-      [entity],
-      config
+      [entity]
     )
 
     expect(selection).not_to be_safe

@@ -11,6 +11,7 @@ module Kaisoku
 
       def call
         options = parse_options
+        return replay(options) if options[:commits]
         return usage_error unless options[:total] && options[:selected]
 
         puts "Selection ratio: #{format("%.2f", selection_ratio(options) * 100)}%"
@@ -25,14 +26,28 @@ module Kaisoku
         parser = OptionParser.new do |opts|
           opts.on("--total N", Integer) { |value| options[:total] = value }
           opts.on("--selected N", Integer) { |value| options[:selected] = value }
+          opts.on("--commits N", Integer) { |value| options[:commits] = value }
+          opts.on("--branch NAME") { |value| options[:branch] = value }
+          opts.on("--full-command COMMAND") { |value| options[:full_command] = value }
+          opts.on("--selected-command COMMAND") { |value| options[:selected_command] = value }
         end
         parser.parse!(@argv)
         options
       end
 
       def usage_error
-        warn "usage: kaisoku eval --total N --selected N"
+        warn "usage: kaisoku eval --total N --selected N OR kaisoku eval --commits N"
         1
+      end
+
+      def replay(options)
+        puts Replay.new(
+          commits: options[:commits],
+          branch: options[:branch] || "HEAD",
+          full_command: options[:full_command] || "ruby -Ilib exe/kaisoku run --all",
+          selected_command: options[:selected_command] || "ruby -Ilib exe/kaisoku run"
+        ).report
+        0
       end
 
       def selection_ratio(options)

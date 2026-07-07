@@ -2,10 +2,15 @@
 
 require "fileutils"
 require "sqlite3"
+require_relative "test_map/health"
 require_relative "test_map/schema"
+require_relative "test_map/stats"
 
 module Kaisoku
   class TestMap
+    include Health
+    include Stats
+
     SCHEMA_VERSION = "1"
 
     attr_reader :configuration, :path
@@ -18,7 +23,7 @@ module Kaisoku
       @db = SQLite3::Database.new(@path)
       @db.results_as_hash = true
       Schema.setup(@db)
-      Schema.write_runtime_metadata(@db, adapter: configuration.adapter)
+      Schema.write_runtime_metadata(@db, adapter: configuration.adapter, configuration: configuration)
     end
 
     def upsert_entity(entity)
@@ -161,15 +166,6 @@ module Kaisoku
         @db.execute("DELETE FROM deps")
         @db.execute("DELETE FROM entities")
       end
-    end
-
-    def stats
-      {
-        entities: @db.get_first_value("SELECT COUNT(*) FROM entities").to_i,
-        dependencies: @db.get_first_value("SELECT COUNT(*) FROM deps").to_i,
-        schema_version: Schema.meta(@db, "schema_version"),
-        ruby_version: Schema.meta(@db, "ruby_version")
-      }
     end
 
     private

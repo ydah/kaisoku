@@ -2,10 +2,16 @@
 
 module Kaisoku
   class Selector
-    def initialize(test_map:, configuration: Configuration.new, checksum: Checksum.new)
+    def initialize(
+      test_map:,
+      configuration: Configuration.new,
+      checksum: Checksum.new,
+      static_analyzer: StaticAnalysis::Analyzer.new(configuration: configuration)
+    )
       @test_map = test_map
       @configuration = configuration
       @checksum = checksum
+      @static_analyzer = static_analyzer
     end
 
     def select(changed_paths:, all_entities:)
@@ -52,7 +58,8 @@ module Kaisoku
         unless @test_map.known_file?(path)
           return Selection.all(
             entities: all_entities,
-            reason: "unknown changed file: #{path}"
+            reason: "unknown changed file: #{path}",
+            warnings: static_warnings(path)
           )
         end
 
@@ -91,6 +98,13 @@ module Kaisoku
       return false unless current
 
       stored.all? { |checksum| checksum == current }
+    end
+
+    def static_warnings(path)
+      tests = @static_analyzer.conventional_tests_for(path)
+      return [] if tests.empty?
+
+      ["static analysis found conventional tests: #{tests.join(", ")}; falling back to all tests for safety"]
     end
   end
 end

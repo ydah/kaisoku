@@ -2,8 +2,9 @@
 
 module Kaisoku
   class Doctor
-    def initialize(test_map:)
+    def initialize(test_map:, preload_server: nil)
       @test_map = test_map
+      @preload_server = preload_server
     end
 
     def report
@@ -14,9 +15,28 @@ module Kaisoku
         "map: #{@test_map.path}",
         "schema_version: #{stats[:schema_version]}",
         "ruby_version: #{stats[:ruby_version]}",
+        "adapter: #{stats[:adapter]}",
         "entities: #{stats[:entities]}",
-        "dependencies: #{stats[:dependencies]}"
+        "dependencies: #{stats[:dependencies]}",
+        preload_line,
+        warnings_line
       ].join("\n")
+    end
+
+    private
+
+    def warnings_line
+      warnings = @test_map.health_warnings
+      return "warnings: none" if warnings.empty?
+
+      "warnings: #{warnings.join(", ")}"
+    end
+
+    def preload_line
+      return "preload: unavailable" unless @preload_server
+
+      status = @preload_server.status
+      "preload: generation=#{status[:generation]}, loaded_files=#{status[:loaded_files]}, last_restart=#{status[:last_restart_reason]}"
     end
   end
 end

@@ -10,7 +10,7 @@ module Kaisoku
     end
 
     def run(entities)
-      results = {}
+      results = []
 
       @adapter.run(entities, reporter: @reporter) do |event, entity, payload = {}|
         case event
@@ -18,27 +18,26 @@ module Kaisoku
           @collector.start_entity
         when :entity_finished
           collection = @collector.finish_entity
-          persist_result(entity, payload, collection)
-          results[entity.id] = payload
+          result = EntityResult.new(
+            entity: entity,
+            payload: payload,
+            dependencies: collection.dependencies,
+            collection_skipped: collection.skipped?
+          )
+          persist_result(result)
+          results << result
         end
       end
 
-      results
+      results.each_with_object({}) do |result, payloads|
+        payloads[result.entity.id] = result.payload
+      end
     end
 
     private
 
-    def persist_result(entity, payload, collection)
-      runtime_entity = entity.with_runtime(
-        avg_duration_ms: payload[:duration_ms],
-        last_status: payload[:status],
-        last_failed_at: payload[:status] == "failed" ? Time.now.to_i : entity.last_failed_at
-      )
-
-      @test_map.upsert_entity(runtime_entity)
-      return if collection.skipped?
-
-      @test_map.replace_dependencies(runtime_entity, collection.dependencies)
+    def persist_result(result)
+      Scheduler::ResultPersister.new(test_map: @test_map).persist([result])
     end
   end
 end

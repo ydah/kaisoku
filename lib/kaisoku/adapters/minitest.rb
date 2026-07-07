@@ -8,9 +8,7 @@ module Kaisoku
       ADAPTER_NAME = "minitest"
 
       def discover(paths = nil)
-        ruby_test_files(paths, default_dir: "test", suffix: "_test.rb").map do |file|
-          file_entity(file, adapter: ADAPTER_NAME)
-        end
+        ruby_test_files(paths, default_dir: "test", suffix: "_test.rb").flat_map { |file| classes_in(file) }
       end
 
       def run(entities, reporter:, &lifecycle)
@@ -19,13 +17,13 @@ module Kaisoku
         entities.each do |entity|
           started_at = monotonic_milliseconds
           lifecycle.call(:entity_started, entity, {})
-          ok = system(RbConfig.ruby, configuration.absolute_path(entity.file))
+          ok = system(*execution_command(entity))
           lifecycle.call(:entity_finished, entity, result_payload(ok, started_at))
         end
       end
 
       def entity_granularity
-        :file
+        :class
       end
 
       def supports_dry_run?
@@ -33,6 +31,38 @@ module Kaisoku
       end
 
       private
+
+      def classes_in(file)
+        relative = configuration.relative_path(file)
+        classes = File.readlines(file, chomp: true).filter_map.with_index(1) do |line, number|
+          class_entity(relative, line, number)
+        end
+
+        classes.empty? ? [file_entity(file, adapter: ADAPTER_NAME)] : classes
+      end
+
+      def class_entity(relative, line, number)
+        match = line.match(/^\s*class\s+([A-Za-z_]\w*(?:::[A-Za-z_]\w*)*)\s*<\s*(?:Minitest::Test|ActiveSupport::TestCase)/)
+        return nil unless match
+
+        Entity.new(
+          adapter: ADAPTER_NAME,
+          identifier: "#{relative}[#{match[1]}]",
+          file: relative,
+          line: number
+        )
+      end
+
+      def execution_command(entity)
+        command = [RbConfig.ruby, configuration.absolute_path(entity.file)]
+        return command unless class_name(entity)
+
+        command + ["--name", "/^#{Regexp.escape(class_name(entity))}#/"]
+      end
+
+      def class_name(entity)
+        entity.identifier[/\[(.+)\]\z/, 1]
+      end
 
       def result_payload(ok, started_at)
         {

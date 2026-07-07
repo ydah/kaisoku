@@ -1,0 +1,51 @@
+# frozen_string_literal: true
+
+module Kaisoku
+  module Commands
+    class MapCommand
+      def initialize(argv, options)
+        @argv = argv
+        @context = RuntimeContext.new(options)
+        @options = options
+      end
+
+      def call
+        subcommand = @argv.shift
+        return build if subcommand == "build"
+
+        warn "usage: kaisoku map build [--adapter NAME] [--map PATH]"
+        1
+      end
+
+      private
+
+      def build
+        entities = @context.adapter.discover(@argv)
+        seed_static_dependencies(entities)
+        puts "building map for #{entities.length} #{@options[:adapter]} entities"
+        results = Runner.new(
+          adapter: @context.adapter,
+          test_map: @context.test_map,
+          collector: CoverageCollector.new(configuration: @context.configuration),
+          reporter: nil
+        ).run(entities)
+
+        results.values.any? { |result| result[:status] == "failed" } ? 1 : 0
+      end
+
+      def seed_static_dependencies(entities)
+        analyzer = StaticAnalysis::Analyzer.new(configuration: @context.configuration)
+        checksum = Checksum.new
+
+        entities.each do |entity|
+          deps = analyzer.inferred_dependencies_for_test(entity.file).to_h do |path|
+            [path, checksum.digest(@context.configuration.absolute_path(path))]
+          end.compact
+          next if deps.empty?
+
+          @context.test_map.replace_dependencies(entity, deps)
+        end
+      end
+    end
+  end
+end
