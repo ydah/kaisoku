@@ -75,8 +75,10 @@ module Kaisoku
         end
 
         affected = affected_entities(path)
+        conventional = conventional_test_entities(path, all_entities) - affected
         selected.concat(affected)
-        reasons << "#{path} selected #{affected.length} dependent test entities"
+        selected.concat(conventional)
+        reasons << selection_reason(path, affected, conventional)
       end
 
       unique = selected.uniq
@@ -114,6 +116,19 @@ module Kaisoku
       end
 
       @test_map.entities_for_changed_files([path], adapter: @configuration.adapter)
+    end
+
+    def conventional_test_entities(path, all_entities)
+      @static_analyzer.conventional_tests_for(path).flat_map do |test_path|
+        direct_test_entities(test_path, all_entities)
+      end
+    end
+
+    def selection_reason(path, affected, conventional)
+      reason = "#{path} selected #{affected.length} dependent test entities"
+      return reason if conventional.empty?
+
+      "#{reason} and #{conventional.length} conventional test entities"
     end
 
     def changed_method_keys(path)

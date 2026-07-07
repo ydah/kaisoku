@@ -17,7 +17,9 @@ module Kaisoku
         return mutations(options) if options[:seed_mutations]
         return usage_error unless options[:total] && options[:selected]
 
-        write_json_report(options[:json_report], ratio_payload(options)) if options[:json_report]
+        payload = ratio_payload(options)
+        write_json_report(json_report_path(options), payload) if json_report_path(options)
+        append_history(history_path(options), payload) if history_path(options)
         puts "Selection ratio: #{format("%.2f", selection_ratio(options) * 100)}%"
         puts "Reduction ratio: #{format("%.2f", reduction_ratio(options) * 100)}%"
         0
@@ -38,6 +40,8 @@ module Kaisoku
           opts.on("--mutation-command COMMAND") { |value| options[:mutation_command] = value }
           opts.on("--mutation-path PATH") { |value| (options[:mutation_paths] ||= []) << value }
           opts.on("--json-report PATH") { |value| options[:json_report] = value }
+          opts.on("--history PATH") { |value| options[:history] = value }
+          opts.on("--ci") { options[:ci] = true }
         end
         parser.parse!(@argv)
         options
@@ -56,9 +60,11 @@ module Kaisoku
           selected_command: options[:selected_command] || "ruby -Ilib exe/kaisoku run --reporter json"
         )
         report = Report.new(replay.run)
-        write_json_report(options[:json_report], report.to_h) if options[:json_report]
+        payload = report.to_h
+        write_json_report(json_report_path(options), payload) if json_report_path(options)
+        append_history(history_path(options), payload) if history_path(options)
         puts report.render
-        0
+        report.safe? ? 0 : 1
       end
 
       def mutations(options)
@@ -88,6 +94,18 @@ module Kaisoku
       def write_json_report(path, payload)
         FileUtils.mkdir_p(File.dirname(path))
         File.write(path, JSON.pretty_generate(payload))
+      end
+
+      def append_history(path, payload)
+        History.new.append(path, payload)
+      end
+
+      def json_report_path(options)
+        options[:json_report] || (".kaisoku/eval-report.json" if options[:ci])
+      end
+
+      def history_path(options)
+        options[:history] || (".kaisoku/eval-history.jsonl" if options[:ci])
       end
     end
   end

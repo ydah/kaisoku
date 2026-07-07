@@ -13,7 +13,7 @@ change, and falls back to all tests when it cannot preserve safety.
 - Fork-based parallel scheduling and failure-first prioritization
 - Watch mode, daemon RPC, console/TUI/JSON/JUnit reporters, and map export/import
 - Hot-file diagnostics for HyRTS tuning and method-level fallback safety checks
-- Evaluation commands for selection metrics, JSON reports, commit replay, and simple mutation seeding
+- Evaluation commands for selection metrics, JSON reports, CI history, commit replay, and simple mutation seeding
 - Preload integrity tracking, Rails-specific hooks, and inline snapshot matcher support
 
 ## Usage
@@ -25,7 +25,7 @@ exe/kaisoku run app/models/user.rb
 exe/kaisoku run --all --workers 4
 exe/kaisoku watch app lib spec
 exe/kaisoku doctor --preload
-exe/kaisoku eval --total 100 --selected 12
+exe/kaisoku eval --total 100 --selected 12 --ci
 exe/kaisoku eval --commits 20 --json-report .kaisoku/eval-report.json
 ```
 

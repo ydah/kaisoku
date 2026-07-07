@@ -147,7 +147,7 @@ module Kaisoku
           kaisoku watch [paths] [--adapter rspec|minitest|test-unit|cucumber] [--interval SECONDS] [--watcher listen|poll]
           kaisoku map build|export|import|hot [paths] [--adapter rspec|minitest|test-unit|cucumber]
           kaisoku doctor [--map PATH]
-          kaisoku eval --total N --selected N
+          kaisoku eval --total N --selected N [--ci]
           kaisoku preload start|status|refresh [paths]
           kaisoku lsp
       USAGE

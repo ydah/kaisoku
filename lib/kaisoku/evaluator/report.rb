@@ -31,6 +31,10 @@ module Kaisoku
         }
       end
 
+      def safe?
+        safety_violations.zero?
+      end
+
       private
 
       def safety_violations

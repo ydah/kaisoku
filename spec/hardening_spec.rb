@@ -52,6 +52,25 @@ RSpec.describe "Kaisoku hardening" do
     expect(map.hot_files(threshold: 2, adapter: "rspec")).to eq([{ file: "lib/shared.rb", entity_count: 2 }])
   end
 
+  it "adds conventional tests when dynamic dependencies miss them" do
+    config = tmp_config(@root)
+    source = write_file(@root, "lib/user.rb", "class User\nend\n")
+    write_file(@root, "spec/user_spec.rb", "RSpec.describe User do\nend\n")
+    mapped = Kaisoku::Entity.new(adapter: "rspec", identifier: "spec/other_spec.rb[Other]", file: "spec/other_spec.rb")
+    conventional = Kaisoku::Entity.new(adapter: "rspec", identifier: "spec/user_spec.rb[User]", file: "spec/user_spec.rb")
+    map = Kaisoku::TestMap.new(configuration: config)
+    map.replace_dependencies(mapped, { "lib/user.rb" => Kaisoku::Checksum.new.digest(source) })
+    write_file(@root, "lib/user.rb", "class User\n  def name = 'Ada'\nend\n")
+
+    selection = Kaisoku::Selector.new(test_map: map, configuration: config).select(
+      changed_paths: ["lib/user.rb"],
+      all_entities: [mapped, conventional]
+    )
+
+    expect(selection.entities.map(&:id)).to contain_exactly(mapped.id, conventional.id)
+    expect(selection.reason).to include("conventional test entities")
+  end
+
   it "exposes evaluation reports as structured data" do
     result = Kaisoku::Evaluator::Replay::Result.new(
       commit: "abc",
@@ -71,6 +90,7 @@ RSpec.describe "Kaisoku hardening" do
     expect(payload[:safety_violations]).to eq(1)
     expect(payload[:e2e_time_ratio]).to eq(0.2)
     expect(payload[:commits].first[:changed_files]).to eq(["lib/user.rb"])
+    expect(Kaisoku::Evaluator::Report.new([result])).not_to be_safe
   end
 
   it "includes preload heartbeat and worker health in status" do
@@ -81,8 +101,9 @@ RSpec.describe "Kaisoku hardening" do
     expect(server.status[:healthy]).to be(true)
   end
 
-  it "writes JSON for simple eval ratios" do
+  it "writes JSON and history for simple eval ratios" do
     path = File.join(@root, "eval.json")
+    history = File.join(@root, "history.jsonl")
 
     status = nil
     original = $stdout
@@ -91,15 +112,18 @@ RSpec.describe "Kaisoku hardening" do
       status = Kaisoku::Evaluator::CLI.new([
         "--total", "10",
         "--selected", "4",
-        "--json-report", path
+        "--json-report", path,
+        "--history", history
       ]).call
     ensure
       $stdout = original
     end
     payload = JSON.parse(File.read(path))
+    record = JSON.parse(File.read(history).lines.last)
 
     expect(status).to eq(0)
     expect(payload["selection_ratio"]).to eq(0.4)
     expect(payload["reduction_ratio"]).to eq(0.6)
+    expect(record["recorded_at"]).to be_a(Integer)
   end
 end
