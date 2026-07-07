@@ -11,6 +11,8 @@ module Kaisoku
         [
           "=== Kaisoku Evaluation Report (#{@results.length} commits) ===",
           "Safety violations : #{safety_violations}",
+          "Selection ratio   : #{format("%.1f%%", selection_ratio * 100)}",
+          "Reduction ratio   : #{format("%.1f%%", reduction_ratio * 100)}",
           "Precision         : #{format("%.1f%%", precision * 100)}",
           "APFD              : #{format("%.2f", apfd)}",
           "E2E time ratio    : #{format("%.1f%%", e2e_time_ratio * 100)}",
@@ -23,6 +25,8 @@ module Kaisoku
         {
           commit_count: @results.length,
           safety_violations: safety_violations,
+          selection_ratio: selection_ratio,
+          reduction_ratio: reduction_ratio,
           precision: precision,
           apfd: apfd,
           e2e_time_ratio: e2e_time_ratio,
@@ -45,6 +49,17 @@ module Kaisoku
         return 1.0 if @results.empty?
 
         @results.sum { |result| result.precision || 1.0 } / @results.length
+      end
+
+      def selection_ratio
+        median(selection_ratios)
+      end
+
+      def reduction_ratio
+        ratios = selection_ratios
+        return 0.0 if ratios.empty?
+
+        1.0 - median(ratios)
       end
 
       def e2e_time_ratio
@@ -85,8 +100,28 @@ module Kaisoku
           safety_violations: Array(result.safety_violations),
           precision: result.precision,
           apfd: result.apfd,
-          changed_files: Array(result.changed_files)
+          changed_files: Array(result.changed_files),
+          selected_count: result.selected_count,
+          total_count: result.total_count
         }
+      end
+
+      def median(values)
+        return 0.0 if values.empty?
+
+        sorted = values.sort
+        middle = sorted.length / 2
+        return sorted[middle] if sorted.length.odd?
+
+        (sorted[middle - 1] + sorted[middle]) / 2.0
+      end
+
+      def selection_ratios
+        @results.filter_map do |result|
+          next unless result.total_count.to_i.positive?
+
+          result.selected_count.to_f / result.total_count
+        end
       end
     end
   end

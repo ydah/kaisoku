@@ -19,6 +19,8 @@ module Kaisoku
         :precision,
         :apfd,
         :changed_files,
+        :selected_count,
+        :total_count,
         keyword_init: true
       )
 
@@ -73,7 +75,9 @@ module Kaisoku
               safety_violations: violations,
               precision: Metrics.precision(selected_ids: selected.executed_ids, relevant_ids: full.failed_ids),
               apfd: Metrics.apfd(order: selected.executed_ids, fault_detectors: fault_detectors(full.failed_ids)),
-              changed_files: changed
+              changed_files: changed,
+              selected_count: selected.selected_count,
+              total_count: selected.total_count || full.executed_ids.length
             )
           ensure
             remove_worktree(worktree)

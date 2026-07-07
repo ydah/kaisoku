@@ -21,6 +21,14 @@ module Kaisoku
         results.keys
       end
 
+      def selected_count
+        selection["selected"]
+      end
+
+      def total_count
+        selection["total"]
+      end
+
       def selection
         parsed.fetch("selection", {})
       end

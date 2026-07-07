@@ -82,12 +82,16 @@ RSpec.describe "Kaisoku hardening" do
       safety_violations: ["rspec:spec/user_spec.rb[User]"],
       precision: 0.25,
       apfd: 0.5,
-      changed_files: ["lib/user.rb"]
+      changed_files: ["lib/user.rb"],
+      selected_count: 1,
+      total_count: 4
     )
 
     payload = Kaisoku::Evaluator::Report.new([result]).to_h
 
     expect(payload[:safety_violations]).to eq(1)
+    expect(payload[:selection_ratio]).to eq(0.25)
+    expect(payload[:reduction_ratio]).to eq(0.75)
     expect(payload[:e2e_time_ratio]).to eq(0.2)
     expect(payload[:commits].first[:changed_files]).to eq(["lib/user.rb"])
     expect(Kaisoku::Evaluator::Report.new([result])).not_to be_safe

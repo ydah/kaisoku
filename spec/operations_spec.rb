@@ -14,12 +14,16 @@ RSpec.describe "Kaisoku operations" do
       fallback: true,
       safety_violations: ["rspec:spec/user_spec.rb[User]"],
       precision: 0.5,
-      apfd: 0.75
+      apfd: 0.75,
+      selected_count: 2,
+      total_count: 10
     )
 
     report = Kaisoku::Evaluator::Report.new([result]).render
 
     expect(report).to include("Safety violations : 1")
+    expect(report).to include("Selection ratio   : 20.0%")
+    expect(report).to include("Reduction ratio   : 80.0%")
     expect(report).to include("Precision         : 50.0%")
     expect(report).to include("APFD              : 0.75")
     expect(report).to include("E2E time ratio    : 20.0%")
