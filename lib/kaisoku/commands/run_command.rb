@@ -54,6 +54,7 @@ module Kaisoku
 
       def execute_entities(entities)
         return execute_parallel(entities) if @options[:workers].to_i > 1
+        return execute_with_preload(entities) if @options[:preload]
 
         Runner.new(
           adapter: @context.adapter,
@@ -68,6 +69,16 @@ module Kaisoku
           configuration: @context.configuration,
           workers: @options[:workers]
         ).run(entities)
+        Scheduler::ResultPersister.new(test_map: @context.test_map).persist(results)
+      end
+
+      def execute_with_preload(entities)
+        server = Preload::Server.new(configuration: @context.configuration)
+        results = Preload::FallbackRunner.new(preload_server: server).run do
+          adapter = Adapters::Factory.build(@context.configuration.adapter, configuration: @context.configuration)
+          collector = CoverageCollector.new(configuration: @context.configuration)
+          entities.map { |entity| Worker.new(adapter: adapter, collector: collector).run(entity) }
+        end
         Scheduler::ResultPersister.new(test_map: @context.test_map).persist(results)
       end
 

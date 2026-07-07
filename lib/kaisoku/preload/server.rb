@@ -38,11 +38,26 @@ module Kaisoku
 
       def run
         refresh_if_needed([])
-        pid = fork { exit!(yield.to_i) }
+        reader, writer = IO.pipe
+        pid = fork do
+          begin
+            reader.close
+            Marshal.dump(yield, writer)
+          ensure
+            writer.close
+          end
+          exit! 0
+        end
+        writer.close
+        result = Marshal.load(reader)
         Process.wait(pid)
-        $CHILD_STATUS.success?
+        return result if $CHILD_STATUS.success?
+
+        raise Error, "preload worker exited with status #{$CHILD_STATUS.exitstatus}"
       rescue StandardError
-        false
+        raise
+      ensure
+        reader&.close
       end
 
       def status

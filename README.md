@@ -11,7 +11,7 @@ change, and falls back to all tests when it cannot preserve safety.
 - Safe fallback rules for unknown files, boot-impact files, Ruby/Gemfile changes, and stale maps
 - RSpec, minitest, test-unit, and Cucumber adapter boundaries
 - Fork-based parallel scheduling and failure-first prioritization
-- Watch mode, daemon RPC, console/JSON/JUnit reporters, and map export/import
+- Watch mode, daemon RPC, console/TUI/JSON/JUnit reporters, and map export/import
 - Evaluation commands for selection metrics, commit replay, and simple mutation seeding
 - Preload integrity tracking, Rails-specific hooks, and inline snapshot matcher support
 

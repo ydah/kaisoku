@@ -8,9 +8,25 @@ require "tmpdir"
 module Kaisoku
   module Evaluator
     class Replay
-      Result = Struct.new(:commit, :full_status, :selected_status, :full_time, :selected_time, :fallback, keyword_init: true)
+      Result = Struct.new(
+        :commit,
+        :full_status,
+        :selected_status,
+        :full_time,
+        :selected_time,
+        :fallback,
+        :safety_violations,
+        :precision,
+        :changed_files,
+        keyword_init: true
+      )
 
-      def initialize(commits:, branch: "HEAD", full_command: "ruby -Ilib exe/kaisoku run --all", selected_command: "ruby -Ilib exe/kaisoku run")
+      def initialize(
+        commits:,
+        branch: "HEAD",
+        full_command: "ruby -Ilib exe/kaisoku run --all --reporter json",
+        selected_command: "ruby -Ilib exe/kaisoku run --reporter json"
+      )
         @commits = commits.to_i
         @branch = branch
         @full_command = full_command
@@ -39,15 +55,23 @@ module Kaisoku
           worktree = File.join(dir, "worktree")
           add_worktree(worktree, commit)
           begin
+            changed = changed_files(commit)
             full = timed_run(@full_command, worktree)
-            selected = timed_run(selected_command_for(commit), worktree)
+            selected = timed_run(selected_command_for(changed), worktree)
+            violations = Metrics.safety_violations(
+              full_failures: full.failed_ids,
+              selected_ids: selected.executed_ids
+            )
             Result.new(
               commit: commit,
-              full_status: full[:status],
-              selected_status: selected[:status],
-              full_time: full[:time],
-              selected_time: selected[:time],
-              fallback: selected[:output].include?("fallback")
+              full_status: full.status,
+              selected_status: selected.status,
+              full_time: full.time,
+              selected_time: selected.time,
+              fallback: selected.fallback?,
+              safety_violations: violations,
+              precision: Metrics.precision(selected_ids: selected.executed_ids, relevant_ids: full.failed_ids),
+              changed_files: changed
             )
           ensure
             remove_worktree(worktree)
@@ -55,8 +79,8 @@ module Kaisoku
         end
       end
 
-      def selected_command_for(commit)
-        files = changed_files(commit).map { |file| Shellwords.escape(file) }.join(" ")
+      def selected_command_for(changed_files)
+        files = changed_files.map { |file| Shellwords.escape(file) }.join(" ")
         [@selected_command, files].reject(&:empty?).join(" ")
       end
 
@@ -80,7 +104,7 @@ module Kaisoku
         started = Process.clock_gettime(Process::CLOCK_MONOTONIC)
         output, status = Open3.capture2e(command, chdir: chdir)
         elapsed = Process.clock_gettime(Process::CLOCK_MONOTONIC) - started
-        { output: output, status: status.exitstatus, time: elapsed }
+        CommandResult.new(output: output, status: status.exitstatus, time: elapsed)
       end
     end
   end

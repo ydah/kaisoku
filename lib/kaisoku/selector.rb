@@ -12,6 +12,7 @@ module Kaisoku
       @configuration = configuration
       @checksum = checksum
       @static_analyzer = static_analyzer
+      @method_map = MethodMap.new(configuration: configuration)
     end
 
     def select(changed_paths:, all_entities:)
@@ -68,7 +69,7 @@ module Kaisoku
           next
         end
 
-        affected = @test_map.entities_for_changed_files([path], adapter: @configuration.adapter)
+        affected = affected_entities(path)
         selected.concat(affected)
         reasons << "#{path} selected #{affected.length} dependent test entities"
       end
@@ -98,6 +99,28 @@ module Kaisoku
       return false unless current
 
       stored.all? { |checksum| checksum == current }
+    end
+
+    def affected_entities(path)
+      method_keys = changed_method_keys(path)
+      return @test_map.entities_for_dependency_keys(method_keys, adapter: @configuration.adapter) unless method_keys.empty?
+
+      @test_map.entities_for_changed_files([path], adapter: @configuration.adapter)
+    end
+
+    def changed_method_keys(path)
+      stored = @test_map.method_checksums_for_file(path)
+      return [] if stored.empty?
+
+      current = @method_map.checksums(path)
+      changed = stored.keys.select { |key| current[key] != stored[key] }
+      return [top_level_key(path)] if changed.empty? && !checksum_unchanged?(path)
+
+      changed
+    end
+
+    def top_level_key(path)
+      "#{@configuration.relative_path(path)}##{MethodMap::TOP_LEVEL}"
     end
 
     def static_warnings(path)

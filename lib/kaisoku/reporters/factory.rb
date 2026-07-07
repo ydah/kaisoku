@@ -13,6 +13,8 @@ module Kaisoku
           JSON.new(output: output)
         when "junit"
           JUnit.new(output: output)
+        when "tui"
+          TUI.new(output: output)
         else
           raise Error, "unknown reporter: #{format}"
         end

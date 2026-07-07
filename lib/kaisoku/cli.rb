@@ -50,6 +50,7 @@ module Kaisoku
     def watch_command(argv)
       options = parse_common_options(argv) do |opts, parsed|
         opts.on("--interval SECONDS", Float) { |value| parsed[:interval] = value }
+        opts.on("--watcher KIND") { |value| parsed[:watcher] = value }
       end
 
       Commands::WatchCommand.new(argv, options).call
@@ -127,7 +128,7 @@ module Kaisoku
       <<~USAGE
         Usage:
           kaisoku run [changed paths] [--all] [--failed] [--adapter rspec|minitest|test-unit|cucumber] [--workers N]
-          kaisoku watch [paths] [--adapter rspec|minitest|test-unit|cucumber] [--interval SECONDS]
+          kaisoku watch [paths] [--adapter rspec|minitest|test-unit|cucumber] [--interval SECONDS] [--watcher listen|poll]
           kaisoku map build|export|import [paths] [--adapter rspec|minitest|test-unit|cucumber]
           kaisoku doctor [--map PATH]
           kaisoku eval --total N --selected N

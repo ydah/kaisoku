@@ -10,7 +10,7 @@ module Kaisoku
       end
 
       def call
-        watcher = Watcher.new(
+        watcher = watcher_class.new(
           configuration: @context.configuration,
           paths: @paths.empty? ? Watcher::DEFAULT_PATHS : @paths,
           interval: @options[:interval] || 0.2
@@ -27,6 +27,10 @@ module Kaisoku
           puts "changed #{changed_paths.join(", ")}"
           RunCommand.new(changed_paths, @options.merge(all: false, failed: false)).call
         end
+      end
+
+      def watcher_class
+        @options[:watcher] == "poll" ? Watcher : ListenWatcher
       end
     end
   end

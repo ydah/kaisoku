@@ -2,6 +2,7 @@
 
 require "fileutils"
 require "sqlite3"
+require_relative "test_map/dependency_queries"
 require_relative "test_map/health"
 require_relative "test_map/schema"
 require_relative "test_map/snapshot"
@@ -9,6 +10,7 @@ require_relative "test_map/stats"
 
 module Kaisoku
   class TestMap
+    include DependencyQueries
     include Health
     include Snapshot
     include Stats
@@ -70,40 +72,6 @@ module Kaisoku
           )
         end
       end
-    end
-
-    def dependencies_for(entity)
-      id = entity_id(entity)
-      return {} unless id
-
-      @db.execute("SELECT dep_file, checksum FROM deps WHERE entity_id = ?", [id]).to_h do |row|
-        [row["dep_file"], row["checksum"]]
-      end
-    end
-
-    def checksums_for_file(path)
-      file = configuration.relative_path(path)
-      @db.execute("SELECT DISTINCT checksum FROM deps WHERE dep_file = ?", [file]).map { |row| row["checksum"] }
-    end
-
-    def entities_for_changed_files(paths, adapter: nil)
-      files = paths.map { |path| configuration.relative_path(path) }.uniq
-      return [] if files.empty?
-
-      adapter_clause = adapter ? "AND entities.adapter = ?" : ""
-      bind = adapter ? files + [adapter.to_s] : files
-
-      sql = <<~SQL
-        SELECT DISTINCT entities.*
-        FROM entities
-        INNER JOIN deps ON deps.entity_id = entities.id
-        WHERE deps.dep_file IN (#{placeholders(files)})
-        #{adapter_clause}
-        ORDER BY entities.file ASC, entities.identifier ASC
-      SQL
-      rows = @db.execute(sql, bind)
-
-      rows.map { |row| entity_from_row(row) }
     end
 
     def entities_for_test_files(paths, adapter: nil)

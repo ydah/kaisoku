@@ -41,6 +41,25 @@ RSpec.describe "Kaisoku runtime" do
     expect(minitest_entities.map(&:file)).to eq(["test/user_test.rb"])
   end
 
+  it "runs minitest entities in process" do
+    write_file(@root, "test/user_test.rb", <<~RUBY)
+      require "minitest"
+
+      class UserTest < Minitest::Test
+        def test_truth
+          assert true
+        end
+      end
+    RUBY
+    adapter = Kaisoku::Adapters::MinitestAdapter.new(configuration: tmp_config(@root, adapter: "minitest"))
+    entity = adapter.discover.first
+    events = []
+
+    adapter.run([entity], reporter: nil) { |event, _entity, payload| events << [event, payload] }
+
+    expect(events.last.last[:status]).to eq("passed")
+  end
+
   it "detects changed files with the polling watcher" do
     config = tmp_config(@root)
     write_file(@root, "lib/user.rb", "class User\nend\n")

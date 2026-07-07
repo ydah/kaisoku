@@ -48,8 +48,8 @@ module Kaisoku
         puts Replay.new(
           commits: options[:commits],
           branch: options[:branch] || "HEAD",
-          full_command: options[:full_command] || "ruby -Ilib exe/kaisoku run --all",
-          selected_command: options[:selected_command] || "ruby -Ilib exe/kaisoku run"
+          full_command: options[:full_command] || "ruby -Ilib exe/kaisoku run --all --reporter json",
+          selected_command: options[:selected_command] || "ruby -Ilib exe/kaisoku run --reporter json"
         ).report
         0
       end

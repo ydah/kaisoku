@@ -11,15 +11,23 @@ module Kaisoku
         [
           "=== Kaisoku Evaluation Report (#{@results.length} commits) ===",
           "Safety violations : #{safety_violations}",
+          "Precision         : #{format("%.1f%%", precision * 100)}",
           "E2E time ratio    : #{format("%.1f%%", e2e_time_ratio * 100)}",
-          "Fallback commits  : #{fallback_count}/#{@results.length}"
+          "Fallback commits  : #{fallback_count}/#{@results.length}",
+          diagnostics
         ].join("\n")
       end
 
       private
 
       def safety_violations
-        @results.count { |result| result.full_status.nonzero? && result.selected_status.zero? }
+        @results.sum { |result| Array(result.safety_violations).length }
+      end
+
+      def precision
+        return 1.0 if @results.empty?
+
+        @results.sum { |result| result.precision || 1.0 } / @results.length
       end
 
       def e2e_time_ratio
@@ -31,6 +39,16 @@ module Kaisoku
 
       def fallback_count
         @results.count(&:fallback)
+      end
+
+      def diagnostics
+        violations = @results.select { |result| Array(result.safety_violations).any? }
+        return "Diagnostics       : none" if violations.empty?
+
+        lines = violations.flat_map do |result|
+          result.safety_violations.map { |id| "#{result.commit}: missed #{id}" }
+        end
+        "Diagnostics       :\n#{lines.join("\n")}"
       end
     end
   end

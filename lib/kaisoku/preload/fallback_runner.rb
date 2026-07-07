@@ -8,8 +8,8 @@ module Kaisoku
       end
 
       def run
-        return true if @preload_server.run { yield }
-
+        @preload_server.run { yield }
+      rescue StandardError
         yield
       end
     end

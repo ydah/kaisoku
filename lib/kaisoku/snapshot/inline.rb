@@ -16,7 +16,7 @@ module Kaisoku
 
         lines = File.readlines(location.path)
         index = location.lineno - 1
-        lines[index] = replace_argument(lines[index], actual.inspect)
+        replace_in_lines(lines, index, actual)
         File.write(location.path, lines.join)
         true
       end
@@ -27,6 +27,24 @@ module Kaisoku
 
       def replace_argument(line, replacement)
         line.sub(/match_inline_snapshot\((.*)\)/, "match_inline_snapshot(#{replacement})")
+      end
+
+      def replace_in_lines(lines, index, actual)
+        line = lines[index]
+        if (match = line.match(/match_inline_snapshot\(<<~?['"]?([A-Z_]+)['"]?\)/))
+          replace_heredoc(lines, index, match[1], actual.to_s)
+        else
+          lines[index] = replace_argument(line, actual.inspect)
+        end
+      end
+
+      def replace_heredoc(lines, index, terminator, actual)
+        finish = ((index + 1)...lines.length).find { |line_index| lines[line_index].strip == terminator }
+        return unless finish
+
+        indent = lines[index + 1][/^\s*/] || ""
+        replacement = actual.lines.map { |line| "#{indent}#{line.chomp}\n" }
+        lines[(index + 1)...finish] = replacement
       end
     end
   end

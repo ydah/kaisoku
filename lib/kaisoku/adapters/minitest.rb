@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require "rbconfig"
+require "stringio"
 
 module Kaisoku
   module Adapters
@@ -17,8 +18,8 @@ module Kaisoku
         entities.each do |entity|
           started_at = monotonic_milliseconds
           lifecycle.call(:entity_started, entity, {})
-          ok = system(*execution_command(entity))
-          lifecycle.call(:entity_finished, entity, result_payload(ok, started_at))
+          result = run_entity(entity)
+          lifecycle.call(:entity_finished, entity, result_payload(result, started_at))
         end
       end
 
@@ -53,15 +54,30 @@ module Kaisoku
         )
       end
 
-      def execution_command(entity)
-        command = [RbConfig.ruby, configuration.absolute_path(entity.file)]
-        return command unless class_name(entity)
-
-        command + ["--name", "/^#{Regexp.escape(class_name(entity))}#/"]
+      def run_entity(entity)
+        require "minitest"
+        Minitest.seed ||= srand % 0xFFFF
+        before = Minitest::Runnable.runnables.dup
+        load configuration.absolute_path(entity.file)
+        classes = selected_classes(before, entity)
+        reporter = Minitest::CompositeReporter.new(Minitest::SummaryReporter.new(StringIO.new, {}))
+        reporter.start
+        classes.each do |klass|
+          klass.runnable_methods.each { |method_name| klass.run(klass, method_name, reporter) }
+        end
+        reporter.report
+        reporter.passed?
       end
 
       def class_name(entity)
         entity.identifier[/\[(.+)\]\z/, 1]
+      end
+
+      def selected_classes(before, entity)
+        candidates = Minitest::Runnable.runnables - before
+        return candidates unless class_name(entity)
+
+        candidates.select { |klass| klass.name == class_name(entity) }
       end
 
       def result_payload(ok, started_at)

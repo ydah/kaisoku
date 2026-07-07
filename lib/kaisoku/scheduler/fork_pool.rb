@@ -14,12 +14,14 @@ module Kaisoku
         pending = Array(entities).dup
         running = {}
         results = []
+        before_fork
 
         until pending.empty? && running.empty?
           start_available_workers(pending, running)
           pid, status = Process.wait2
-          reader, entity = running.delete(pid)
+          reader, entity, index = running.delete(pid)
           results << read_result(reader, entity, status)
+          @available_indexes << index
         end
 
         results
@@ -31,17 +33,18 @@ module Kaisoku
         while running.length < @workers && !pending.empty?
           entity = pending.shift
           reader, writer = IO.pipe
-          pid = fork_worker(entity, writer)
+          index = @available_indexes.shift || running.length
+          pid = fork_worker(entity, writer, index)
           writer.close
-          running[pid] = [reader, entity]
+          running[pid] = [reader, entity, index]
         end
       end
 
-      def fork_worker(entity, writer)
+      def fork_worker(entity, writer, index)
         fork do
           begin
             reader = nil
-            run_child(entity, writer)
+            run_child(entity, writer, index)
           ensure
             reader&.close
             writer.close
@@ -50,16 +53,29 @@ module Kaisoku
         end
       end
 
-      def run_child(entity, writer)
+      def run_child(entity, writer, index)
+        configure_worker_environment(index)
         configuration = Configuration.new(
           project_root: @configuration.project_root,
           map_path: @configuration.map_path,
           adapter: @configuration.adapter
         )
         adapter = Adapters::Factory.build(configuration.adapter, configuration: configuration)
+        adapter.after_fork(index)
         collector = CoverageCollector.new(configuration: configuration)
         result = Worker.new(adapter: adapter, collector: collector).run(entity)
         Marshal.dump(result, writer)
+      end
+
+      def before_fork
+        @available_indexes = (0...@workers).to_a
+        adapter = Adapters::Factory.build(@configuration.adapter, configuration: @configuration)
+        adapter.before_fork(workers: @workers)
+      end
+
+      def configure_worker_environment(index)
+        ENV["KAISOKU_WORKER_INDEX"] = index.to_s
+        ENV["TEST_ENV_NUMBER"] = index.zero? ? "" : (index + 1).to_s
       end
 
       def read_result(reader, entity, status)
