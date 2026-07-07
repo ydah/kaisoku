@@ -6,6 +6,9 @@ on:
       - main
 
   pull_request:
+  schedule:
+    - cron: '0 3 * * 1'
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -30,3 +33,48 @@ jobs:
           bundler-cache: true
       - name: Run the default task
         run: bundle exec rake
+      - name: Build gem package
+        run: |
+          mkdir -p pkg
+          gem build kaisoku.gemspec --output pkg/kaisoku.gem
+
+  weekly-eval:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    needs: build
+    runs-on: ubuntu-latest
+    name: Weekly evaluation
+    env:
+      KAISOKU_EVAL_COMMITS: '1'
+
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '4.0.0'
+          bundler-cache: true
+      - name: Build dependency map
+        run: bundle exec ruby -Ilib exe/kaisoku map build --map .kaisoku/map.db
+      - name: Export dependency map
+        run: bundle exec ruby -Ilib exe/kaisoku map export --map .kaisoku/map.db > .kaisoku/map.json
+      - name: Import dependency map
+        run: bundle exec ruby -Ilib exe/kaisoku map import .kaisoku/map.json --map .kaisoku/imported.db
+      - name: Run evaluation
+        run: >
+          bundle exec ruby -Ilib exe/kaisoku eval
+          --commits "${KAISOKU_EVAL_COMMITS}"
+          --ci
+          --full-command "bundle exec ruby -Ilib exe/kaisoku run --all --reporter json"
+          --selected-command "bundle exec ruby -Ilib exe/kaisoku run --reporter json"
+      - name: Upload evaluation artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: kaisoku-weekly-eval
+          path: |
+            .kaisoku/*.db
+            .kaisoku/*.json
+            .kaisoku/*.jsonl
