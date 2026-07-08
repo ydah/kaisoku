@@ -1,18 +1,13 @@
 name: Ruby
-
 on:
   push:
     branches:
       - main
-
   pull_request:
   schedule:
     - cron: '0 3 * * 1'
-  workflow_dispatch:
-
 permissions:
   contents: read
-
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -20,8 +15,11 @@ jobs:
     strategy:
       matrix:
         ruby:
-          - '4.0.0'
-
+          - '3.2'
+          - '3.3'
+          - '3.4'
+          - '4.0'
+          - 'head'
     steps:
       - uses: actions/checkout@v6
         with:
@@ -33,11 +31,6 @@ jobs:
           bundler-cache: true
       - name: Run the default task
         run: bundle exec rake
-      - name: Build gem package
-        run: |
-          mkdir -p pkg
-          gem build kaisoku.gemspec --output pkg/kaisoku.gem
-
   weekly-eval:
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     needs: build
@@ -45,7 +38,6 @@ jobs:
     name: Weekly evaluation
     env:
       KAISOKU_EVAL_COMMITS: '1'
-
     steps:
       - uses: actions/checkout@v6
         with:
@@ -54,7 +46,7 @@ jobs:
       - name: Set up Ruby
         uses: ruby/setup-ruby@v1
         with:
-          ruby-version: '4.0.0'
+          ruby-version: '4.0'
           bundler-cache: true
       - name: Build dependency map
         run: bundle exec ruby -Ilib exe/kaisoku map build --map .kaisoku/map.db
