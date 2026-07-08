@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require "coverage"
+require 'coverage'
 
 module Kaisoku
   class CoverageCollector
@@ -26,7 +26,7 @@ module Kaisoku
       @environment_tracker = EnvironmentTracker.new
 
       if Coverage.running? && !@started_by_collector
-        @conflict_reason = "Coverage is already running; map update skipped"
+        @conflict_reason = 'Coverage is already running; map update skipped'
         return
       end
 
@@ -73,7 +73,7 @@ module Kaisoku
       coverage.each_with_object({}) do |(file, data), deps|
         next unless tracked_file?(file)
 
-        touched = data[:oneshot_lines] || data["oneshot_lines"]
+        touched = data[:oneshot_lines] || data['oneshot_lines']
         keys = @method_map.keys_for_lines(file, touched)
         checksums = @method_map.checksums(file)
         keys.each { |key| deps[key] = checksums[key] if checksums[key] }

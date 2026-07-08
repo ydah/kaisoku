@@ -8,7 +8,7 @@ module Kaisoku
 
         ::RSpec::Matchers.define :match_inline_snapshot do |expected|
           match do |actual|
-            location = caller_locations.find { |frame| frame.path.end_with?("_spec.rb") }
+            location = caller_locations.find { |frame| frame.path.end_with?('_spec.rb') }
             Inline.matches?(actual, expected, location: location)
           end
 

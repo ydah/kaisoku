@@ -12,10 +12,10 @@ module Kaisoku
       def call
         subcommand = @argv.shift
         socket_path = @options[:socket_path] || Daemon::SocketPath.default(@context.configuration)
-        return Daemon::Server.new(socket_path: socket_path).start if subcommand == "start"
-        return request(socket_path) if subcommand == "request"
+        return Daemon::Server.new(socket_path: socket_path).start if subcommand == 'start'
+        return request(socket_path) if subcommand == 'request'
 
-        warn "usage: kaisoku daemon start|request [--socket PATH]"
+        warn 'usage: kaisoku daemon start|request [--socket PATH]'
         1
       end
 
@@ -23,8 +23,8 @@ module Kaisoku
 
       def request(socket_path)
         response = Daemon::Client.new(socket_path: socket_path).request(@argv)
-        warn response["error"] if response["error"]
-        response.fetch("status", 1)
+        warn response['error'] if response['error']
+        response.fetch('status', 1)
       end
     end
   end

@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require "cgi"
+require 'cgi'
 
 module Kaisoku
   module Reporters
@@ -15,20 +15,20 @@ module Kaisoku
       end
 
       def results(results)
-        failures = results.values.count { |payload| payload[:status] == "failed" || payload[:error] }
+        failures = results.values.count { |payload| payload[:status] == 'failed' || payload[:error] }
         @output.puts %(<?xml version="1.0" encoding="UTF-8"?>)
         @output.puts %(<testsuite name="kaisoku" tests="#{@selected_count || results.length}" failures="#{failures}" skipped="#{skipped_count}">)
         results.each { |id, payload| testcase(id, payload) }
-        @output.puts "</testsuite>"
+        @output.puts '</testsuite>'
       end
 
       private
 
       def testcase(id, payload)
         duration = (payload[:duration_ms] || 0).to_f / 1000.0
-        @output.puts %(<testcase classname="kaisoku" name="#{escape(id)}" time="#{format("%.3f", duration)}">)
-        failure(payload) if payload[:status] == "failed" || payload[:error]
-        @output.puts "</testcase>"
+        @output.puts %(<testcase classname="kaisoku" name="#{escape(id)}" time="#{format('%.3f', duration)}">)
+        failure(payload) if payload[:status] == 'failed' || payload[:error]
+        @output.puts '</testcase>'
       end
 
       def failure(payload)

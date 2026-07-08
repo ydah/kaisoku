@@ -5,10 +5,10 @@ module Kaisoku
     module Health
       def health_warnings
         warnings = []
-        warnings << "schema version mismatch" unless stats[:schema_version] == SCHEMA_VERSION
-        warnings << "ruby version mismatch" unless stats[:ruby_version] == RUBY_VERSION
-        warnings << "adapter mismatch" unless stats[:adapter] == configuration.adapter
-        warnings << "Gemfile.lock hash mismatch" if gemfile_lock_changed?
+        warnings << 'schema version mismatch' unless stats[:schema_version] == SCHEMA_VERSION
+        warnings << 'ruby version mismatch' unless stats[:ruby_version] == RUBY_VERSION
+        warnings << 'adapter mismatch' unless stats[:adapter] == configuration.adapter
+        warnings << 'Gemfile.lock hash mismatch' if gemfile_lock_changed?
         warnings
       end
 

@@ -21,7 +21,7 @@ module Kaisoku
       def runtime_entity(result)
         result.entity.with_runtime(
           avg_duration_ms: result.payload[:duration_ms],
-          last_status: result.status == "passed" ? "passed" : "failed",
+          last_status: result.status == 'passed' ? 'passed' : 'failed',
           last_failed_at: result.failed? ? Time.now.to_i : result.entity.last_failed_at,
           failure_count: failure_count(result)
         )

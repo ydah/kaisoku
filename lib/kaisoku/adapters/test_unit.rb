@@ -3,10 +3,10 @@
 module Kaisoku
   module Adapters
     class TestUnitAdapter < MinitestAdapter
-      ADAPTER_NAME = "test-unit"
+      ADAPTER_NAME = 'test-unit'
 
       def discover(paths = nil)
-        ruby_test_files(paths, default_dir: "test", suffix: "_test.rb").flat_map { |file| classes_in(file) }
+        ruby_test_files(paths, default_dir: 'test', suffix: '_test.rb').flat_map { |file| classes_in(file) }
       end
 
       def entity_granularity

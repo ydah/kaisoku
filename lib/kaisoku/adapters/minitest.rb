@@ -1,15 +1,15 @@
 # frozen_string_literal: true
 
-require "rbconfig"
-require "stringio"
+require 'rbconfig'
+require 'stringio'
 
 module Kaisoku
   module Adapters
     class MinitestAdapter < Adapter
-      ADAPTER_NAME = "minitest"
+      ADAPTER_NAME = 'minitest'
 
       def discover(paths = nil)
-        ruby_test_files(paths, default_dir: "test", suffix: "_test.rb").flat_map { |file| classes_in(file) }
+        ruby_test_files(paths, default_dir: 'test', suffix: '_test.rb').flat_map { |file| classes_in(file) }
       end
 
       def run(entities, reporter:, &lifecycle)
@@ -55,7 +55,7 @@ module Kaisoku
       end
 
       def run_entity(entity)
-        require "minitest"
+        require 'minitest'
         Minitest.seed ||= srand % 0xFFFF
         before = Minitest::Runnable.runnables.dup
         load configuration.absolute_path(entity.file)
@@ -82,7 +82,7 @@ module Kaisoku
 
       def result_payload(ok, started_at)
         {
-          status: ok ? "passed" : "failed",
+          status: ok ? 'passed' : 'failed',
           exit_status: ok ? 0 : 1,
           duration_ms: monotonic_milliseconds - started_at
         }

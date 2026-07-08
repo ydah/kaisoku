@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require "English"
+require 'English'
 
 module Kaisoku
   module Preload
@@ -11,7 +11,7 @@ module Kaisoku
         @configuration = configuration
         @checksum = checksum
         @generation = 0
-        @last_restart_reason = "initial boot"
+        @last_restart_reason = 'initial boot'
         @last_heartbeat_at = nil
         @worker_failures = 0
         @disabled_reason = nil
@@ -36,7 +36,7 @@ module Kaisoku
         return false if disabled?
         return false unless stale_for?(changed_paths)
 
-        @last_restart_reason = "changed: #{Array(changed_paths).join(", ")}"
+        @last_restart_reason = "changed: #{Array(changed_paths).join(', ')}"
         boot!
         true
       end

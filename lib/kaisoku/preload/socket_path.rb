@@ -6,7 +6,7 @@ module Kaisoku
       module_function
 
       def default(configuration)
-        File.join(configuration.project_root, ".kaisoku", "preload.sock")
+        File.join(configuration.project_root, '.kaisoku', 'preload.sock')
       end
     end
   end

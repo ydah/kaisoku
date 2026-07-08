@@ -1,11 +1,11 @@
 # frozen_string_literal: true
 
-require "stringio"
+require 'stringio'
 
 module Kaisoku
   module Adapters
     class CucumberAdapter < Adapter
-      ADAPTER_NAME = "cucumber"
+      ADAPTER_NAME = 'cucumber'
 
       def discover(paths = nil)
         feature_files(paths).flat_map { |file| scenarios_in(file) }
@@ -30,14 +30,14 @@ module Kaisoku
 
       def feature_files(paths)
         targets = Array(paths).compact
-        targets = ["features"] if targets.empty?
+        targets = ['features'] if targets.empty?
         targets.flat_map { |path| feature_files_for(path) }.uniq.sort
       end
 
       def feature_files_for(path)
         absolute = configuration.absolute_path(path)
-        return Dir.glob(File.join(absolute, "**", "*.feature")) if File.directory?(absolute)
-        return [absolute] if File.file?(absolute) && absolute.end_with?(".feature")
+        return Dir.glob(File.join(absolute, '**', '*.feature')) if File.directory?(absolute)
+        return [absolute] if File.file?(absolute) && absolute.end_with?('.feature')
 
         []
       end
@@ -62,7 +62,7 @@ module Kaisoku
       end
 
       def run_cucumber(target)
-        return system("cucumber", target) unless cucumber_cli_available?
+        return system('cucumber', target) unless cucumber_cli_available?
 
         output = StringIO.new
         error = StringIO.new
@@ -73,14 +73,14 @@ module Kaisoku
       def cucumber_cli_available?
         return true if defined?(::Cucumber::Cli::Main)
 
-        require "cucumber/cli/main"
+        require 'cucumber/cli/main'
         true
       rescue LoadError
         false
       end
 
       def result_payload(ok, started_at)
-        { status: ok ? "passed" : "failed", exit_status: ok ? 0 : 1, duration_ms: monotonic_milliseconds - started_at }
+        { status: ok ? 'passed' : 'failed', exit_status: ok ? 0 : 1, duration_ms: monotonic_milliseconds - started_at }
       end
 
       def monotonic_milliseconds

@@ -19,16 +19,19 @@ module Kaisoku
 
         results = execute_entities(entities)
         reporter.results(results)
-        results.values.any? { |result| result[:status] == "failed" } ? 1 : 0
+        results.values.any? { |result| result[:status] == 'failed' } ? 1 : 0
       end
 
       private
 
       def build_run_selection(paths, all_entities)
-        return Selection.new(entities: all_entities, fallback: false, reason: "all tests requested") if @options[:all]
+        return Selection.new(entities: all_entities, fallback: false, reason: 'all tests requested') if @options[:all]
         return failed_selection if @options[:failed]
         return predictive_selection if @options[:predictive]
-        return Selection.new(entities: all_entities, fallback: false, reason: "no change paths supplied") if paths.empty?
+        if paths.empty?
+          return Selection.new(entities: all_entities, fallback: false,
+                               reason: 'no change paths supplied')
+        end
 
         Selector.new(test_map: @context.test_map, configuration: @context.configuration).select(
           changed_paths: paths,
@@ -39,7 +42,7 @@ module Kaisoku
       def failed_selection
         Selection.new(
           entities: @context.test_map.failed_entities(adapter: @options[:adapter]),
-          reason: "previous failures"
+          reason: 'previous failures'
         )
       end
 
@@ -47,8 +50,8 @@ module Kaisoku
         Selection.new(
           entities: @context.test_map.failed_entities(adapter: @options[:adapter]),
           safe: false,
-          reason: "predictive mode: previous failures only",
-          warnings: ["predictive selection is unsafe and may miss failures"]
+          reason: 'predictive mode: previous failures only',
+          warnings: ['predictive selection is unsafe and may miss failures']
         )
       end
 

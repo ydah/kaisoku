@@ -22,7 +22,7 @@ module Kaisoku
       end
 
       def update?
-        ENV["KAISOKU_UPDATE_SNAPSHOTS"] == "1"
+        ENV['KAISOKU_UPDATE_SNAPSHOTS'] == '1'
       end
 
       def replace_argument(line, replacement)
@@ -42,7 +42,7 @@ module Kaisoku
         finish = ((index + 1)...lines.length).find { |line_index| lines[line_index].strip == terminator }
         return unless finish
 
-        indent = lines[index + 1][/^\s*/] || ""
+        indent = lines[index + 1][/^\s*/] || ''
         replacement = actual.lines.map { |line| "#{indent}#{line.chomp}\n" }
         lines[(index + 1)...finish] = replacement
       end

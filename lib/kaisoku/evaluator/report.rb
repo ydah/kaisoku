@@ -11,11 +11,11 @@ module Kaisoku
         [
           "=== Kaisoku Evaluation Report (#{@results.length} commits) ===",
           "Safety violations : #{safety_violations}",
-          "Selection ratio   : #{format("%.1f%%", selection_ratio * 100)}",
-          "Reduction ratio   : #{format("%.1f%%", reduction_ratio * 100)}",
-          "Precision         : #{format("%.1f%%", precision * 100)}",
-          "APFD              : #{format("%.2f", apfd)}",
-          "E2E time ratio    : #{format("%.1f%%", e2e_time_ratio * 100)}",
+          "Selection ratio   : #{format('%.1f%%', selection_ratio * 100)}",
+          "Reduction ratio   : #{format('%.1f%%', reduction_ratio * 100)}",
+          "Precision         : #{format('%.1f%%', precision * 100)}",
+          "APFD              : #{format('%.2f', apfd)}",
+          "E2E time ratio    : #{format('%.1f%%', e2e_time_ratio * 100)}",
           "Fallback commits  : #{fallback_count}/#{@results.length}",
           diagnostics
         ].join("\n")
@@ -81,7 +81,7 @@ module Kaisoku
 
       def diagnostics
         violations = @results.select { |result| Array(result.safety_violations).any? }
-        return "Diagnostics       : none" if violations.empty?
+        return 'Diagnostics       : none' if violations.empty?
 
         lines = violations.flat_map do |result|
           result.safety_violations.map { |id| "#{result.commit}: missed #{id}" }

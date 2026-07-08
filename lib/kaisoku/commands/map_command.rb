@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require "optparse"
+require 'optparse'
 
 module Kaisoku
   module Commands
@@ -13,12 +13,12 @@ module Kaisoku
 
       def call
         subcommand = @argv.shift
-        return build if subcommand == "build"
-        return export if subcommand == "export"
-        return import if subcommand == "import"
-        return hot if subcommand == "hot"
+        return build if subcommand == 'build'
+        return export if subcommand == 'export'
+        return import if subcommand == 'import'
+        return hot if subcommand == 'hot'
 
-        warn "usage: kaisoku map build|export|import|hot [--adapter NAME] [--map PATH]"
+        warn 'usage: kaisoku map build|export|import|hot [--adapter NAME] [--map PATH]'
         1
       end
 
@@ -35,7 +35,7 @@ module Kaisoku
           reporter: nil
         ).run(entities)
 
-        results.values.any? { |result| result[:status] == "failed" } ? 1 : 0
+        results.values.any? { |result| result[:status] == 'failed' } ? 1 : 0
       end
 
       def export
@@ -53,8 +53,8 @@ module Kaisoku
       def hot
         options = { threshold: 20, limit: 20 }
         OptionParser.new do |opts|
-          opts.on("--threshold N", Integer) { |value| options[:threshold] = value }
-          opts.on("--limit N", Integer) { |value| options[:limit] = value }
+          opts.on('--threshold N', Integer) { |value| options[:threshold] = value }
+          opts.on('--limit N', Integer) { |value| options[:limit] = value }
         end.parse!(@argv)
 
         rows = @context.test_map.hot_files(

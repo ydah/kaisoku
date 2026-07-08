@@ -1,14 +1,14 @@
 # frozen_string_literal: true
 
-require "fileutils"
-require "json"
+require 'fileutils'
+require 'json'
 
 module Kaisoku
   module Evaluator
     class History
       def append(path, payload)
         FileUtils.mkdir_p(File.dirname(path))
-        File.open(path, "a") do |file|
+        File.open(path, 'a') do |file|
           file.puts(JSON.generate(record(payload)))
         end
       end

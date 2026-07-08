@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require "json"
+require 'json'
 
 module Kaisoku
   module LSP
@@ -12,7 +12,7 @@ module Kaisoku
 
       def read
         headers = read_headers
-        length = headers["content-length"].to_i
+        length = headers['content-length'].to_i
         return nil if length.zero?
 
         JSON.parse(@input.read(length))

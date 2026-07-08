@@ -6,7 +6,7 @@ module Kaisoku
       module_function
 
       def default(configuration)
-        File.join(configuration.project_root, ".kaisoku", "daemon.sock")
+        File.join(configuration.project_root, '.kaisoku', 'daemon.sock')
       end
     end
   end

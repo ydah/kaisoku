@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require_relative "rails/integration"
+require_relative 'rails/integration'
 
 module Kaisoku
   class Worker
@@ -33,13 +33,13 @@ module Kaisoku
         dependencies: collection.dependencies,
         collection_skipped: collection.skipped?
       )
-    rescue StandardError => error
+    rescue StandardError => e
       EntityResult.new(
         entity: entity,
-        payload: { status: "failed", duration_ms: 0 },
+        payload: { status: 'failed', duration_ms: 0 },
         dependencies: {},
         collection_skipped: true,
-        error: "#{error.class}: #{error.message}"
+        error: "#{e.class}: #{e.message}"
       )
     end
   end

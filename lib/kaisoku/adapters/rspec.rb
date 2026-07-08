@@ -1,19 +1,19 @@
 # frozen_string_literal: true
 
-require "json"
-require "stringio"
+require 'json'
+require 'stringio'
 
 module Kaisoku
   module Adapters
     class RSpecAdapter < Adapter
-      ADAPTER_NAME = "rspec"
+      ADAPTER_NAME = 'rspec'
 
       def discover(paths = nil)
-        ruby_test_files(paths, default_dir: "spec", suffix: "_spec.rb").flat_map { |file| groups_in(file) }
+        ruby_test_files(paths, default_dir: 'spec', suffix: '_spec.rb').flat_map { |file| groups_in(file) }
       end
 
       def run(entities, reporter:, &lifecycle)
-        require "rspec/core"
+        require 'rspec/core'
 
         lifecycle ||= proc {}
 
@@ -51,7 +51,7 @@ module Kaisoku
         match = line.match(/^\s*(?:RSpec\.)?(describe|context)\s+(.+?)(?:\s+do|\s+\{|\z)/)
         return nil unless match
 
-        name = match[2].gsub(/\s+/, " ").strip
+        name = match[2].gsub(/\s+/, ' ').strip
         Entity.new(
           adapter: ADAPTER_NAME,
           identifier: "#{relative}[#{name}]",
@@ -61,12 +61,13 @@ module Kaisoku
       end
 
       def dry_run_examples_in(file)
-        return [] unless ENV["KAISOKU_RSPEC_DRY_RUN"] == "1"
+        return [] unless ENV['KAISOKU_RSPEC_DRY_RUN'] == '1'
 
-        require "rspec/core"
+        require 'rspec/core'
         output = StringIO.new
         error = StringIO.new
-        status = ::RSpec::Core::Runner.run([configuration.absolute_path(file), "--dry-run", "--format", "json"], error, output)
+        status = ::RSpec::Core::Runner.run([configuration.absolute_path(file), '--dry-run', '--format', 'json'], error,
+                                           output)
         return [] unless status.zero?
 
         examples_from_json(file, output.string)
@@ -76,12 +77,12 @@ module Kaisoku
 
       def examples_from_json(file, payload)
         relative = configuration.relative_path(file)
-        ::JSON.parse(payload).fetch("examples", []).map do |example|
+        ::JSON.parse(payload).fetch('examples', []).map do |example|
           Entity.new(
             adapter: ADAPTER_NAME,
-            identifier: "#{relative}[#{example.fetch("full_description", example["id"])}]",
+            identifier: "#{relative}[#{example.fetch('full_description', example['id'])}]",
             file: relative,
-            line: example["line_number"]
+            line: example['line_number']
           )
         end
       rescue ::JSON::ParserError
@@ -96,7 +97,7 @@ module Kaisoku
 
       def result_payload(status_code, started_at)
         {
-          status: status_code.zero? ? "passed" : "failed",
+          status: status_code.zero? ? 'passed' : 'failed',
           exit_status: status_code,
           duration_ms: monotonic_milliseconds - started_at
         }

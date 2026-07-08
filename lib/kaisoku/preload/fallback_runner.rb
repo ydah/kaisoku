@@ -7,17 +7,17 @@ module Kaisoku
         @preload_server = preload_server
       end
 
-      def run
+      def run(&)
         return yield if @preload_server.disabled?
 
-        preload_result = @preload_server.run { yield }
+        preload_result = @preload_server.run(&)
         return preload_result unless suspicious_result?(preload_result)
 
         cold_result = yield
         disable_if_different(preload_result, cold_result)
         cold_result
-      rescue StandardError => error
-        @preload_server.disable!("preload failed: #{error.class}: #{error.message}")
+      rescue StandardError => e
+        @preload_server.disable!("preload failed: #{e.class}: #{e.message}")
         yield
       end
 
@@ -32,7 +32,7 @@ module Kaisoku
       def disable_if_different(preload_result, cold_result)
         return if signature(preload_result) == signature(cold_result)
 
-        @preload_server.disable!("preload result differed from cold run")
+        @preload_server.disable!('preload result differed from cold run')
       end
 
       def signature(result)

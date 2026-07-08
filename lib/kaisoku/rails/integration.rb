@@ -12,7 +12,7 @@ module Kaisoku
       end
 
       def rails_project?
-        File.file?(@configuration.absolute_path("config/application.rb"))
+        File.file?(@configuration.absolute_path('config/application.rb'))
       end
 
       def boot_impact_file?(path)
@@ -40,10 +40,10 @@ module Kaisoku
         "#{base_name}_#{worker_index}"
       end
 
-      def wrap_reloader
+      def wrap_reloader(&)
         return yield unless defined?(::Rails) && ::Rails.respond_to?(:application)
 
-        ::Rails.application.reloader.wrap { yield }
+        ::Rails.application.reloader.wrap(&)
       end
 
       private

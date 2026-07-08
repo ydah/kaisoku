@@ -23,13 +23,13 @@ module Kaisoku
       entities = Array(all_entities)
       paths = Array(changed_paths).map { |path| @configuration.relative_path(path) }.uniq
 
-      return Selection.all(entities: entities, reason: "test map is empty") if @test_map.empty?
+      return Selection.all(entities: entities, reason: 'test map is empty') if @test_map.empty?
 
       invalidating = paths.select { |path| @configuration.invalidates_map?(path) }
       unless invalidating.empty?
         return Selection.all(
           entities: entities,
-          reason: "map invalidating file changed: #{invalidating.join(", ")}",
+          reason: "map invalidating file changed: #{invalidating.join(', ')}",
           invalidate_map: true
         )
       end
@@ -41,7 +41,7 @@ module Kaisoku
 
         return Selection.all(
           entities: entities,
-          reason: "boot-impact file changed: #{boot_files.join(", ")}"
+          reason: "boot-impact file changed: #{boot_files.join(', ')}"
         )
       end
 
@@ -88,7 +88,7 @@ module Kaisoku
 
       Selection.new(
         entities: unique,
-        reason: reasons.join("; "),
+        reason: reasons.join('; '),
         ignored_files: ignored
       )
     end
@@ -138,7 +138,7 @@ module Kaisoku
       return [] if stored.empty?
 
       current = @method_map.checksums(path)
-      changed = stored.keys.select { |key| current[key] != stored[key] }
+      changed = stored.keys.reject { |key| current[key] == stored[key] }
       return [top_level_key(path)] if changed.empty? && !checksum_unchanged?(path)
 
       changed
@@ -152,7 +152,7 @@ module Kaisoku
       tests = @static_analyzer.conventional_tests_for(path)
       return [] if tests.empty?
 
-      ["static analysis found conventional tests: #{tests.join(", ")}; falling back to all tests for safety"]
+      ["static analysis found conventional tests: #{tests.join(', ')}; falling back to all tests for safety"]
     end
 
     def rails_boot_selection(paths, all_entities)
@@ -166,7 +166,7 @@ module Kaisoku
 
       Selection.new(
         entities: db_entities & all_entities,
-        reason: "Rails database-impact file changed: #{paths.join(", ")}"
+        reason: "Rails database-impact file changed: #{paths.join(', ')}"
       )
     end
   end

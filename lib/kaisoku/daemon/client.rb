@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
-require "socket"
-require "msgpack"
+require 'socket'
+require 'msgpack'
 
 module Kaisoku
   module Daemon
@@ -12,7 +12,7 @@ module Kaisoku
 
       def request(argv)
         UNIXSocket.open(@socket_path) do |socket|
-          socket.write(MessagePack.pack("argv" => argv))
+          socket.write(MessagePack.pack('argv' => argv))
           socket.close_write
           MessagePack.unpack(socket.read)
         end

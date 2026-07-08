@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require "json"
+require 'json'
 
 module Kaisoku
   module Evaluator
@@ -22,31 +22,31 @@ module Kaisoku
       end
 
       def selected_count
-        selection["selected"]
+        selection['selected']
       end
 
       def total_count
-        selection["total"]
+        selection['total']
       end
 
       def selection
-        parsed.fetch("selection", {})
+        parsed.fetch('selection', {})
       end
 
       def fallback?
-        selection["fallback"] || output.include?("fallback")
+        selection['fallback'] || output.include?('fallback')
       end
 
       private
 
       def results
-        parsed.fetch("results", {})
+        parsed.fetch('results', {})
       end
 
       def parsed
         @parsed ||= JSON.parse(json_payload)
       rescue JSON::ParserError
-        { "selection" => {}, "results" => {} }
+        { 'selection' => {}, 'results' => {} }
       end
 
       def json_payload
@@ -57,7 +57,7 @@ module Kaisoku
       end
 
       def failed_payload?(payload)
-        payload["status"] == "failed" || payload[:status] == "failed" || payload["error"] || payload[:error]
+        payload['status'] == 'failed' || payload[:status] == 'failed' || payload['error'] || payload[:error]
       end
     end
   end

@@ -38,7 +38,7 @@ module Kaisoku
         absolute = configuration.absolute_path(path)
 
         if File.directory?(absolute)
-          Dir.glob(File.join(absolute, "**", "*#{suffix}")).select { |file| File.file?(file) }
+          Dir.glob(File.join(absolute, '**', "*#{suffix}")).select { |file| File.file?(file) }
         elsif File.file?(absolute) && absolute.end_with?(suffix)
           [absolute]
         else
@@ -64,13 +64,13 @@ module Kaisoku
 
       def build(name, configuration:)
         case name.to_s
-        when "rspec"
+        when 'rspec'
           RSpecAdapter.new(configuration: configuration)
-        when "minitest"
+        when 'minitest'
           MinitestAdapter.new(configuration: configuration)
-        when "test-unit"
+        when 'test-unit'
           TestUnitAdapter.new(configuration: configuration)
-        when "cucumber"
+        when 'cucumber'
           CucumberAdapter.new(configuration: configuration)
         else
           raise Error, "unknown adapter: #{name}"

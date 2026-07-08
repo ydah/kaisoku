@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require "prism"
+require 'prism'
 
 module Kaisoku
   module StaticAnalysis
@@ -24,7 +24,7 @@ module Kaisoku
 
       def conventional_tests_for(path)
         relative = @configuration.relative_path(path)
-        stem = relative.sub(%r{\A(app|lib)/}, "").sub(/\.rb\z/, "")
+        stem = relative.sub(%r{\A(app|lib)/}, '').sub(/\.rb\z/, '')
         candidates = [
           "spec/#{stem}_spec.rb",
           "test/#{stem}_test.rb"
@@ -76,13 +76,13 @@ module Kaisoku
         end.select { |path| File.file?(@configuration.absolute_path(path)) }
       end
 
-      def nodes(root)
+      def nodes(root, &block)
         return enum_for(:nodes, root) unless block_given?
 
         yield root
         return unless root.respond_to?(:child_nodes)
 
-        root.child_nodes.compact.each { |child| nodes(child) { |node| yield node } }
+        root.child_nodes.compact.each { |child| nodes(child, &block) }
       end
 
       def first_string_argument(node)
@@ -101,18 +101,18 @@ module Kaisoku
 
       def constant_path_name(node)
         parent = constant_name(node.parent)
-        [parent, node.name].compact.join("::")
+        [parent, node.name].compact.join('::')
       end
 
       def constant_to_path(constant)
-        basename = constant.split("::").map { |part| underscore(part) }.join("/")
+        basename = constant.split('::').map { |part| underscore(part) }.join('/')
         "app/#{basename}.rb"
       end
 
       def underscore(value)
         value
-          .gsub(/([A-Z]+)([A-Z][a-z])/, "\\1_\\2")
-          .gsub(/([a-z\d])([A-Z])/, "\\1_\\2")
+          .gsub(/([A-Z]+)([A-Z][a-z])/, '\\1_\\2')
+          .gsub(/([a-z\d])([A-Z])/, '\\1_\\2')
           .downcase
       end
     end

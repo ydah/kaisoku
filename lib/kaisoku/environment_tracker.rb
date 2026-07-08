@@ -1,10 +1,10 @@
 # frozen_string_literal: true
 
-require "digest"
+require 'digest'
 
 module Kaisoku
   class EnvironmentTracker
-    DEPENDENCY_KEY = "__ENV__"
+    DEPENDENCY_KEY = '__ENV__'
 
     def initialize(env: ENV)
       @env = env

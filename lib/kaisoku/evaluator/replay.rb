@@ -1,9 +1,9 @@
 # frozen_string_literal: true
 
-require "fileutils"
-require "open3"
-require "shellwords"
-require "tmpdir"
+require 'fileutils'
+require 'open3'
+require 'shellwords'
+require 'tmpdir'
 
 module Kaisoku
   module Evaluator
@@ -26,9 +26,9 @@ module Kaisoku
 
       def initialize(
         commits:,
-        branch: "HEAD",
-        full_command: "ruby -Ilib exe/kaisoku run --all --reporter json",
-        selected_command: "ruby -Ilib exe/kaisoku run --reporter json"
+        branch: 'HEAD',
+        full_command: 'ruby -Ilib exe/kaisoku run --all --reporter json',
+        selected_command: 'ruby -Ilib exe/kaisoku run --reporter json'
       )
         @commits = commits.to_i
         @branch = branch
@@ -47,15 +47,15 @@ module Kaisoku
       private
 
       def commit_list
-        output, status = Open3.capture2("git", "rev-list", "--max-count", @commits.to_s, "--reverse", @branch)
-        raise Error, "git rev-list failed" unless status.success?
+        output, status = Open3.capture2('git', 'rev-list', '--max-count', @commits.to_s, '--reverse', @branch)
+        raise Error, 'git rev-list failed' unless status.success?
 
         output.lines.map(&:strip).reject(&:empty?)
       end
 
       def evaluate_commit(commit)
-        Dir.mktmpdir("kaisoku-eval") do |dir|
-          worktree = File.join(dir, "worktree")
+        Dir.mktmpdir('kaisoku-eval') do |dir|
+          worktree = File.join(dir, 'worktree')
           add_worktree(worktree, commit)
           begin
             changed = changed_files(commit)
@@ -86,24 +86,24 @@ module Kaisoku
       end
 
       def selected_command_for(changed_files)
-        files = changed_files.map { |file| Shellwords.escape(file) }.join(" ")
-        [@selected_command, files].reject(&:empty?).join(" ")
+        files = changed_files.map { |file| Shellwords.escape(file) }.join(' ')
+        [@selected_command, files].reject(&:empty?).join(' ')
       end
 
       def changed_files(commit)
-        output, status = Open3.capture2("git", "diff-tree", "--no-commit-id", "--name-only", "-r", commit)
+        output, status = Open3.capture2('git', 'diff-tree', '--no-commit-id', '--name-only', '-r', commit)
         return [] unless status.success?
 
         output.lines.map(&:strip).reject(&:empty?)
       end
 
       def add_worktree(path, commit)
-        _output, status = Open3.capture2e("git", "worktree", "add", "--detach", path, commit)
-        raise Error, "git worktree add failed" unless status.success?
+        _output, status = Open3.capture2e('git', 'worktree', 'add', '--detach', path, commit)
+        raise Error, 'git worktree add failed' unless status.success?
       end
 
       def remove_worktree(path)
-        Open3.capture2e("git", "worktree", "remove", "--force", path)
+        Open3.capture2e('git', 'worktree', 'remove', '--force', path)
       end
 
       def timed_run(command, chdir)

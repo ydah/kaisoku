@@ -11,7 +11,7 @@ module Kaisoku
       stats = @test_map.stats
 
       [
-        "Kaisoku doctor",
+        'Kaisoku doctor',
         "map: #{@test_map.path}",
         "schema_version: #{stats[:schema_version]}",
         "ruby_version: #{stats[:ruby_version]}",
@@ -27,13 +27,13 @@ module Kaisoku
 
     def warnings_line
       warnings = @test_map.health_warnings
-      return "warnings: none" if warnings.empty?
+      return 'warnings: none' if warnings.empty?
 
-      "warnings: #{warnings.join(", ")}"
+      "warnings: #{warnings.join(', ')}"
     end
 
     def preload_line
-      return "preload: unavailable" unless @preload_server
+      return 'preload: unavailable' unless @preload_server
 
       status = @preload_server.status
       line = "preload: generation=#{status[:generation]}, loaded_files=#{status[:loaded_files]}, " \

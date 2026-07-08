@@ -1,11 +1,11 @@
 # frozen_string_literal: true
 
-require "digest"
-require "prism"
+require 'digest'
+require 'prism'
 
 module Kaisoku
   class Checksum
-    RUBY_EXTENSION = ".rb"
+    RUBY_EXTENSION = '.rb'
     SKIPPED_RUBY_TOKENS = %i[COMMENT IGNORED_NEWLINE NEWLINE].freeze
 
     def digest(path)

@@ -1,13 +1,13 @@
 # frozen_string_literal: true
 
-require "fileutils"
-require "sqlite3"
-require_relative "test_map/dependency_queries"
-require_relative "test_map/health"
-require_relative "test_map/hot_files"
-require_relative "test_map/schema"
-require_relative "test_map/snapshot"
-require_relative "test_map/stats"
+require 'fileutils'
+require 'sqlite3'
+require_relative 'test_map/dependency_queries'
+require_relative 'test_map/health'
+require_relative 'test_map/hot_files'
+require_relative 'test_map/schema'
+require_relative 'test_map/snapshot'
+require_relative 'test_map/stats'
 
 module Kaisoku
   class TestMap
@@ -17,7 +17,7 @@ module Kaisoku
     include Snapshot
     include Stats
 
-    SCHEMA_VERSION = "1"
+    SCHEMA_VERSION = '1'
     attr_reader :configuration, :path
 
     def initialize(path: nil, configuration: Configuration.new)
@@ -60,16 +60,16 @@ module Kaisoku
       entity_id(entity)
     end
 
-    def replace_dependencies(entity, dependencies, granularity: "file")
+    def replace_dependencies(entity, dependencies, granularity: 'file')
       normalized = dependencies.to_h.transform_keys { |file| configuration.relative_path(file) }
 
       @db.transaction do
         id = upsert_entity(entity)
-        @db.execute("DELETE FROM deps WHERE entity_id = ? AND granularity = ?", [id, granularity])
+        @db.execute('DELETE FROM deps WHERE entity_id = ? AND granularity = ?', [id, granularity])
 
         normalized.each do |file, checksum|
           @db.execute(
-            "INSERT INTO deps (entity_id, dep_file, checksum, granularity) VALUES (?, ?, ?, ?)",
+            'INSERT INTO deps (entity_id, dep_file, checksum, granularity) VALUES (?, ?, ?, ?)',
             [id, file, checksum, granularity]
           )
         end
@@ -80,7 +80,7 @@ module Kaisoku
       files = paths.map { |path| configuration.relative_path(path) }.uniq
       return [] if files.empty?
 
-      adapter_clause = adapter ? "AND adapter = ?" : ""
+      adapter_clause = adapter ? 'AND adapter = ?' : ''
       bind = adapter ? files + [adapter.to_s] : files
 
       sql = <<~SQL
@@ -95,11 +95,11 @@ module Kaisoku
     end
 
     def all_entities(adapter: nil)
-      if adapter
-        rows = @db.execute("SELECT * FROM entities WHERE adapter = ? ORDER BY file ASC, identifier ASC", [adapter.to_s])
-      else
-        rows = @db.execute("SELECT * FROM entities ORDER BY adapter ASC, file ASC, identifier ASC")
-      end
+      rows = if adapter
+               @db.execute('SELECT * FROM entities WHERE adapter = ? ORDER BY file ASC, identifier ASC', [adapter.to_s])
+             else
+               @db.execute('SELECT * FROM entities ORDER BY adapter ASC, file ASC, identifier ASC')
+             end
 
       rows.map { |row| entity_from_row(row) }
     end
@@ -124,20 +124,20 @@ module Kaisoku
 
     def known_file?(path)
       file = configuration.relative_path(path)
-      dep_count = @db.get_first_value("SELECT COUNT(*) FROM deps WHERE dep_file = ?", [file])
-      entity_count = @db.get_first_value("SELECT COUNT(*) FROM entities WHERE file = ?", [file])
+      dep_count = @db.get_first_value('SELECT COUNT(*) FROM deps WHERE dep_file = ?', [file])
+      entity_count = @db.get_first_value('SELECT COUNT(*) FROM entities WHERE file = ?', [file])
 
       dep_count.to_i.positive? || entity_count.to_i.positive?
     end
 
     def empty?
-      @db.get_first_value("SELECT COUNT(*) FROM entities").to_i.zero?
+      @db.get_first_value('SELECT COUNT(*) FROM entities').to_i.zero?
     end
 
     def clear!
       @db.transaction do
-        @db.execute("DELETE FROM deps")
-        @db.execute("DELETE FROM entities")
+        @db.execute('DELETE FROM deps')
+        @db.execute('DELETE FROM entities')
       end
     end
 
@@ -145,26 +145,26 @@ module Kaisoku
 
     def entity_id(entity)
       @db.get_first_value(
-        "SELECT id FROM entities WHERE adapter = ? AND identifier = ?",
+        'SELECT id FROM entities WHERE adapter = ? AND identifier = ?',
         [entity.adapter, entity.identifier]
       )
     end
 
     def entity_from_row(row)
       Entity.new(
-        adapter: row["adapter"],
-        identifier: row["identifier"],
-        file: row["file"],
-        line: row["line"],
-        avg_duration_ms: row["avg_duration_ms"],
-        last_status: row["last_status"],
-        last_failed_at: row["last_failed_at"],
-        failure_count: row["failure_count"]
+        adapter: row['adapter'],
+        identifier: row['identifier'],
+        file: row['file'],
+        line: row['line'],
+        avg_duration_ms: row['avg_duration_ms'],
+        last_status: row['last_status'],
+        last_failed_at: row['last_failed_at'],
+        failure_count: row['failure_count']
       )
     end
 
     def placeholders(values)
-      (["?"] * values.length).join(", ")
+      (['?'] * values.length).join(', ')
     end
   end
 end

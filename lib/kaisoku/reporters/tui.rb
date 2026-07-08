@@ -10,10 +10,10 @@ module Kaisoku
       end
 
       def results(results)
-        failed = results.values.count { |payload| payload[:status] == "failed" || payload[:error] }
+        failed = results.values.count { |payload| payload[:status] == 'failed' || payload[:error] }
         elapsed = Time.now - (@started_at || Time.now)
-        @output.puts "status: #{failed.zero? ? "passed" : "failed"}"
-        @output.puts "elapsed: #{format("%.2fs", elapsed)}"
+        @output.puts "status: #{failed.zero? ? 'passed' : 'failed'}"
+        @output.puts "elapsed: #{format('%.2fs', elapsed)}"
         super
       end
 

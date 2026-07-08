@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require "open3"
+require 'open3'
 
 module Kaisoku
   module Evaluator
@@ -8,9 +8,9 @@ module Kaisoku
       Mutation = Struct.new(:file, :original, :replacement, :index, keyword_init: true)
 
       PATTERNS = {
-        "true" => "false",
-        "false" => "true",
-        "nil" => "false"
+        'true' => 'false',
+        'false' => 'true',
+        'nil' => 'false'
       }.freeze
 
       def initialize(paths:, command:, limit: 10)
@@ -46,8 +46,8 @@ module Kaisoku
       def ruby_files
         @paths.flat_map do |path|
           if File.directory?(path)
-            Dir.glob(File.join(path, "**", "*.rb"))
-          elsif File.file?(path) && path.end_with?(".rb")
+            Dir.glob(File.join(path, '**', '*.rb'))
+          elsif File.file?(path) && path.end_with?('.rb')
             [path]
           else
             []

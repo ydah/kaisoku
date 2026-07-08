@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require "json"
+require 'json'
 
 module Kaisoku
   class TestMap
@@ -14,9 +14,9 @@ module Kaisoku
 
       def import_json(payload)
         data = ::JSON.parse(payload)
-        Array(data["entities"]).each do |row|
+        Array(data['entities']).each do |row|
           entity = import_entity(row)
-          replace_dependencies(entity, row.fetch("dependencies", {}))
+          replace_dependencies(entity, row.fetch('dependencies', {}))
         end
       end
 
@@ -38,14 +38,14 @@ module Kaisoku
 
       def import_entity(row)
         Entity.new(
-          adapter: row["adapter"],
-          identifier: row["identifier"],
-          file: row["file"],
-          line: row["line"],
-          avg_duration_ms: row["avg_duration_ms"],
-          last_status: row["last_status"],
-          last_failed_at: row["last_failed_at"],
-          failure_count: row["failure_count"]
+          adapter: row['adapter'],
+          identifier: row['identifier'],
+          file: row['file'],
+          line: row['line'],
+          avg_duration_ms: row['avg_duration_ms'],
+          last_status: row['last_status'],
+          last_failed_at: row['last_failed_at'],
+          failure_count: row['failure_count']
         )
       end
     end

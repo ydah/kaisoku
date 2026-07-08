@@ -20,7 +20,7 @@ module Kaisoku
     end
 
     def changed_paths(before, after)
-      (before.keys | after.keys).select { |path| before[path] != after[path] }.sort
+      (before.keys | after.keys).reject { |path| before[path] == after[path] }.sort
     end
 
     def each_change
@@ -43,7 +43,7 @@ module Kaisoku
         absolute = configuration.absolute_path(path)
 
         if File.directory?(absolute)
-          Dir.glob(File.join(absolute, "**", "*"), File::FNM_DOTMATCH).select { |file| watchable_file?(file) }
+          Dir.glob(File.join(absolute, '**', '*'), File::FNM_DOTMATCH).select { |file| watchable_file?(file) }
         elsif watchable_file?(absolute)
           [absolute]
         else
@@ -57,7 +57,7 @@ module Kaisoku
 
       relative = configuration.relative_path(path)
       parts = relative.split(File::SEPARATOR)
-      (parts & IGNORED_PARTS).empty?
+      !parts.intersect?(IGNORED_PARTS)
     end
   end
 end

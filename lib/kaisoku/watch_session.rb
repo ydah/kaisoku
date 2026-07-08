@@ -2,7 +2,7 @@
 
 module Kaisoku
   class WatchSession
-    def initialize(watcher:, debounce: 0.05, runner:)
+    def initialize(watcher:, runner:, debounce: 0.05)
       @watcher = watcher
       @debounce = debounce.to_f
       @runner = runner
@@ -25,7 +25,7 @@ module Kaisoku
     def cancel_current
       return unless @current_pid
 
-      Process.kill("TERM", @current_pid)
+      Process.kill('TERM', @current_pid)
     rescue Errno::ESRCH
       nil
     ensure

@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module Kaisoku
-  class Entity < Struct.new(
+  Entity = Struct.new(
     :adapter,
     :identifier,
     :file,
@@ -11,7 +11,7 @@ module Kaisoku
     :last_failed_at,
     :failure_count,
     keyword_init: true
-  )
+  ) do
     def initialize(
       adapter:,
       identifier:,
@@ -39,7 +39,7 @@ module Kaisoku
     end
 
     def failed?
-      last_status == "failed"
+      last_status == 'failed'
     end
 
     def with_runtime(
@@ -71,7 +71,7 @@ module Kaisoku
     private
 
     def normalize_file(value)
-      value.to_s.sub(%r{\A\./}, "")
+      value.to_s.sub(%r{\A\./}, '')
     end
   end
 end

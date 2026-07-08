@@ -7,13 +7,13 @@ module Kaisoku
 
       def build(format, output: $stdout)
         case format.to_s
-        when "console"
+        when 'console'
           Console.new(output: output)
-        when "json"
+        when 'json'
           JSON.new(output: output)
-        when "junit"
+        when 'junit'
           JUnit.new(output: output)
-        when "tui"
+        when 'tui'
           TUI.new(output: output)
         else
           raise Error, "unknown reporter: #{format}"

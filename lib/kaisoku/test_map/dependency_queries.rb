@@ -7,20 +7,20 @@ module Kaisoku
         id = entity_id(entity)
         return {} unless id
 
-        @db.execute("SELECT dep_file, checksum FROM deps WHERE entity_id = ?", [id]).to_h do |row|
-          [row["dep_file"], row["checksum"]]
+        @db.execute('SELECT dep_file, checksum FROM deps WHERE entity_id = ?', [id]).to_h do |row|
+          [row['dep_file'], row['checksum']]
         end
       end
 
       def checksums_for_file(path)
         file = configuration.relative_path(path)
-        @db.execute("SELECT DISTINCT checksum FROM deps WHERE dep_file = ?", [file]).map { |row| row["checksum"] }
+        @db.execute('SELECT DISTINCT checksum FROM deps WHERE dep_file = ?', [file]).map { |row| row['checksum'] }
       end
 
       def method_checksums_for_file(path)
         file = configuration.relative_path(path)
-        @db.execute("SELECT dep_file, checksum FROM deps WHERE dep_file LIKE ?", ["#{file}#%"]).to_h do |row|
-          [row["dep_file"], row["checksum"]]
+        @db.execute('SELECT dep_file, checksum FROM deps WHERE dep_file LIKE ?', ["#{file}#%"]).to_h do |row|
+          [row['dep_file'], row['checksum']]
         end
       end
 
@@ -32,7 +32,7 @@ module Kaisoku
       def entities_for_dependency_keys(keys, adapter: nil)
         return [] if keys.empty?
 
-        adapter_clause = adapter ? "AND entities.adapter = ?" : ""
+        adapter_clause = adapter ? 'AND entities.adapter = ?' : ''
         bind = adapter ? keys + [adapter.to_s] : keys
         sql = <<~SQL
           SELECT DISTINCT entities.*
@@ -47,7 +47,7 @@ module Kaisoku
 
       def dependency_entity_count(path, adapter: nil)
         file = configuration.relative_path(path)
-        adapter_clause = adapter ? "AND entities.adapter = ?" : ""
+        adapter_clause = adapter ? 'AND entities.adapter = ?' : ''
         bind = adapter ? [file, adapter.to_s] : [file]
         sql = <<~SQL
           SELECT COUNT(DISTINCT deps.entity_id)
@@ -62,9 +62,9 @@ module Kaisoku
       def entities_with_dependency_prefixes(prefixes, adapter: nil)
         return [] if prefixes.empty?
 
-        clauses = prefixes.map { "deps.dep_file LIKE ?" }.join(" OR ")
+        clauses = prefixes.map { 'deps.dep_file LIKE ?' }.join(' OR ')
         bind = prefixes.map { |prefix| "#{prefix}%" }
-        adapter_clause = adapter ? "AND entities.adapter = ?" : ""
+        adapter_clause = adapter ? 'AND entities.adapter = ?' : ''
         bind << adapter.to_s if adapter
         sql = <<~SQL
           SELECT DISTINCT entities.*

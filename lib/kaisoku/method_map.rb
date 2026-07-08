@@ -1,11 +1,11 @@
 # frozen_string_literal: true
 
-require "digest"
-require "prism"
+require 'digest'
+require 'prism'
 
 module Kaisoku
   class MethodMap
-    TOP_LEVEL = "__toplevel__"
+    TOP_LEVEL = '__toplevel__'
 
     def initialize(configuration: Configuration.new)
       @configuration = configuration
@@ -13,7 +13,7 @@ module Kaisoku
 
     def checksums(path)
       absolute = @configuration.absolute_path(path)
-      return {} unless File.file?(absolute) && File.extname(absolute) == ".rb"
+      return {} unless File.file?(absolute) && File.extname(absolute) == '.rb'
 
       source = File.read(absolute)
       lines = source.lines
@@ -27,7 +27,7 @@ module Kaisoku
 
     def keys_for_lines(path, touched_lines)
       absolute = @configuration.absolute_path(path)
-      return [] unless File.file?(absolute) && File.extname(absolute) == ".rb"
+      return [] unless File.file?(absolute) && File.extname(absolute) == '.rb'
 
       ranges = method_ranges(File.read(absolute))
       touched = Array(touched_lines).map(&:to_i)
@@ -50,11 +50,11 @@ module Kaisoku
       end
     end
 
-    def nodes(root)
+    def nodes(root, &block)
       return enum_for(:nodes, root) unless block_given?
 
       yield root
-      root.child_nodes.compact.each { |child| nodes(child) { |node| yield node } } if root.respond_to?(:child_nodes)
+      root.child_nodes.compact.each { |child| nodes(child, &block) } if root.respond_to?(:child_nodes)
     end
 
     def top_level_checksum(path, lines, ranges)

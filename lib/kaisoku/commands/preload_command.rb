@@ -11,11 +11,11 @@ module Kaisoku
 
       def call
         subcommand = @argv.shift
-        return start if subcommand == "start"
-        return request("status") if subcommand == "status"
-        return request("refresh", "changed_paths" => @argv) if subcommand == "refresh"
+        return start if subcommand == 'start'
+        return request('status') if subcommand == 'status'
+        return request('refresh', 'changed_paths' => @argv) if subcommand == 'refresh'
 
-        warn "usage: kaisoku preload start|status|refresh [paths]"
+        warn 'usage: kaisoku preload start|status|refresh [paths]'
         1
       end
 
@@ -29,7 +29,7 @@ module Kaisoku
       def request(command, payload = {})
         response = Preload::Client.new(socket_path: socket_path).request(command, payload)
         puts response
-        response["ok"] ? 0 : 1
+        response['ok'] ? 0 : 1
       end
 
       def socket_path

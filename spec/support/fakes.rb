@@ -4,7 +4,7 @@ module KaisokuSpecHelpers
   class FakeAdapter
     attr_reader :configuration
 
-    def initialize(configuration, status: "passed")
+    def initialize(configuration, status: 'passed')
       @configuration = configuration
       @status = status
     end
@@ -39,7 +39,7 @@ module KaisokuSpecHelpers
 
     def initialize(input)
       @input = input
-      @output = +""
+      @output = +''
     end
 
     def read = @input

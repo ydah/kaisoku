@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require "optparse"
+require 'optparse'
 
 module Kaisoku
   class CLI
@@ -13,26 +13,26 @@ module Kaisoku
     end
 
     def call
-      command = @argv.shift || "help"
+      command = @argv.shift || 'help'
 
       case command
-      when "run"
+      when 'run'
         run_command(@argv)
-      when "watch"
+      when 'watch'
         watch_command(@argv)
-      when "map"
+      when 'map'
         map_command(@argv)
-      when "doctor"
+      when 'doctor'
         doctor_command(@argv)
-      when "eval"
+      when 'eval'
         eval_command(@argv)
-      when "daemon"
+      when 'daemon'
         daemon_command(@argv)
-      when "preload"
+      when 'preload'
         preload_command(@argv)
-      when "lsp"
+      when 'lsp'
         lsp_command(@argv)
-      when "help", "--help", "-h"
+      when 'help', '--help', '-h'
         puts usage
         0
       else
@@ -40,10 +40,11 @@ module Kaisoku
         warn usage
         1
       end
-    rescue Error => error
-      warn "kaisoku: #{error.message}"
+    rescue Error => e
+      warn "kaisoku: #{e.message}"
       1
     end
+
     private
 
     def run_command(argv)
@@ -53,8 +54,8 @@ module Kaisoku
 
     def watch_command(argv)
       options = parse_common_options(argv) do |opts, parsed|
-        opts.on("--interval SECONDS", Float) { |value| parsed[:interval] = value }
-        opts.on("--watcher KIND") { |value| parsed[:watcher] = value }
+        opts.on('--interval SECONDS', Float) { |value| parsed[:interval] = value }
+        opts.on('--watcher KIND') { |value| parsed[:watcher] = value }
       end
 
       Commands::WatchCommand.new(argv, options).call
@@ -99,10 +100,10 @@ module Kaisoku
     def parse_daemon_options(argv)
       options = default_options
       parser = OptionParser.new do |opts|
-        opts.on("--adapter NAME") { |value| options[:adapter] = value }
-        opts.on("--map PATH") { |value| options[:map_path] = value }
-        opts.on("--root PATH") { |value| options[:project_root] = value }
-        opts.on("--socket PATH") { |value| options[:socket_path] = value }
+        opts.on('--adapter NAME') { |value| options[:adapter] = value }
+        opts.on('--map PATH') { |value| options[:map_path] = value }
+        opts.on('--root PATH') { |value| options[:project_root] = value }
+        opts.on('--socket PATH') { |value| options[:socket_path] = value }
       end
       parser.order!(argv)
       options
@@ -111,17 +112,17 @@ module Kaisoku
     def parse_common_options(argv)
       options = default_options
       parser = OptionParser.new do |opts|
-        opts.on("--adapter NAME") { |value| options[:adapter] = value }
-        opts.on("--map PATH") { |value| options[:map_path] = value }
-        opts.on("--root PATH") { |value| options[:project_root] = value }
-        opts.on("--all") { options[:all] = true }
-        opts.on("--failed") { options[:failed] = true }
-        opts.on("--predictive") { options[:predictive] = true }
-        opts.on("--reporter FORMAT") { |value| options[:reporter] = value }
-        opts.on("--workers N", Integer) { |value| options[:workers] = value }
-        opts.on("--method-threshold N", Integer) { |value| options[:method_level_threshold] = value }
-        opts.on("--socket PATH") { |value| options[:socket_path] = value }
-        opts.on("--preload") { options[:preload] = true }
+        opts.on('--adapter NAME') { |value| options[:adapter] = value }
+        opts.on('--map PATH') { |value| options[:map_path] = value }
+        opts.on('--root PATH') { |value| options[:project_root] = value }
+        opts.on('--all') { options[:all] = true }
+        opts.on('--failed') { options[:failed] = true }
+        opts.on('--predictive') { options[:predictive] = true }
+        opts.on('--reporter FORMAT') { |value| options[:reporter] = value }
+        opts.on('--workers N', Integer) { |value| options[:workers] = value }
+        opts.on('--method-threshold N', Integer) { |value| options[:method_level_threshold] = value }
+        opts.on('--socket PATH') { |value| options[:socket_path] = value }
+        opts.on('--preload') { options[:preload] = true }
         yield opts, options if block_given?
       end
 
@@ -131,12 +132,12 @@ module Kaisoku
 
     def default_options
       {
-        adapter: "rspec",
+        adapter: 'rspec',
         project_root: Dir.pwd,
         all: false,
         failed: false,
         predictive: false,
-        reporter: "console",
+        reporter: 'console',
         workers: 1
       }
     end

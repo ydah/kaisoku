@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require_relative "rails/integration"
+require_relative 'rails/integration'
 
 module Kaisoku
   class Runner
@@ -34,8 +34,8 @@ module Kaisoku
         end
       end
 
-      results.each_with_object({}) do |result, payloads|
-        payloads[result.entity.id] = result.payload
+      results.to_h do |result|
+        [result.entity.id, result.payload]
       end
     end
 

@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require "etc"
+require 'etc'
 
 module Kaisoku
   module Scheduler
@@ -74,8 +74,8 @@ module Kaisoku
       end
 
       def configure_worker_environment(index)
-        ENV["KAISOKU_WORKER_INDEX"] = index.to_s
-        ENV["TEST_ENV_NUMBER"] = index.zero? ? "" : (index + 1).to_s
+        ENV['KAISOKU_WORKER_INDEX'] = index.to_s
+        ENV['TEST_ENV_NUMBER'] = index.zero? ? '' : (index + 1).to_s
       end
 
       def read_result(reader, entity, status)
@@ -84,18 +84,18 @@ module Kaisoku
 
         EntityResult.new(
           entity: entity,
-          payload: { status: "failed", duration_ms: 0 },
+          payload: { status: 'failed', duration_ms: 0 },
           dependencies: result.dependencies,
           collection_skipped: true,
           error: "worker exited with status #{status.exitstatus}"
         )
-      rescue StandardError => error
+      rescue StandardError => e
         EntityResult.new(
           entity: entity,
-          payload: { status: "failed", duration_ms: 0 },
+          payload: { status: 'failed', duration_ms: 0 },
           dependencies: {},
           collection_skipped: true,
-          error: "#{error.class}: #{error.message}"
+          error: "#{e.class}: #{e.message}"
         )
       ensure
         reader.close

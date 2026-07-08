@@ -16,7 +16,7 @@ module Kaisoku
           interval: @options[:interval] || 0.2
         )
 
-        puts "watching #{watcher.paths.join(", ")}"
+        puts "watching #{watcher.paths.join(', ')}"
         WatchSession.new(watcher: watcher, debounce: 0.05, runner: runner).start
       end
 
@@ -24,13 +24,13 @@ module Kaisoku
 
       def runner
         proc do |changed_paths|
-          puts "changed #{changed_paths.join(", ")}"
+          puts "changed #{changed_paths.join(', ')}"
           RunCommand.new(changed_paths, @options.merge(all: false, failed: false)).call
         end
       end
 
       def watcher_class
-        @options[:watcher] == "poll" ? Watcher : ListenWatcher
+        @options[:watcher] == 'poll' ? Watcher : ListenWatcher
       end
     end
   end
