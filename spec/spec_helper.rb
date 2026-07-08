@@ -4,6 +4,8 @@ require "fileutils"
 require "kaisoku"
 require "tmpdir"
 
+Dir[File.join(__dir__, "support", "**", "*.rb")].sort.each { |file| require file }
+
 module KaisokuSpecHelpers
   def write_file(root, path, content)
     absolute = File.join(root, path)
