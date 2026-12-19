@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reference Guide | kaisoku</title>
+  <meta name="description" content="Research-backed safe regression test selection and fast test feedback for Ruby.">
+  <link rel="icon" href="../gem.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <nav aria-label="Project">
+    <a class="brand" href="../"><img src="../gem.svg" width="36" height="36" alt="">kaisoku</a>
+    <a href="https://github.com/ydah/kaisoku">GitHub <span aria-hidden="true">↗</span></a>
+  </nav>
+</header>
+<main class="manual">
+  <aside><details open><summary>On this page</summary>
+<a href="#usage">Usage</a>
+<a href="#supported-frameworks">Supported Frameworks</a>
+</details></aside>
+  <article>
+    <h1>Reference Guide</h1>
+    <p>Examples and options from the <a href="https://github.com/ydah/kaisoku#readme">kaisoku README on main</a>. Check the <a href="https://rubygems.org/gems/kaisoku">published version</a> for release availability.</p>
+<h2 id="usage">Usage</h2>
+<p>Build the initial dependency map:</p>
+<pre><code class="language-bash">kaisoku map build
+</code></pre>
+<p>Run tests affected by changed files:</p>
+<pre><code class="language-bash">kaisoku run app/models/user.rb
+</code></pre>
+<p>Run all tests or previous failures:</p>
+<pre><code class="language-bash">kaisoku run --all
+kaisoku run --failed
+</code></pre>
+<p>Start watch mode:</p>
+<pre><code class="language-bash">kaisoku watch app lib spec
+</code></pre>
+<p>Inspect map health and preload state:</p>
+<pre><code class="language-bash">kaisoku doctor --preload
+</code></pre>
+<p>Export and import dependency maps for CI or cache reuse:</p>
+<pre><code class="language-bash">kaisoku map export &gt; .kaisoku/map.json
+kaisoku map import .kaisoku/map.json
+</code></pre>
+<p>Evaluate selection quality:</p>
+<pre><code class="language-bash">kaisoku eval --total 100 --selected 12 --ci
+kaisoku eval --commits 20 --json-report .kaisoku/eval-report.json
+</code></pre>
+<p>Unsafe predictive mode is explicit:</p>
+<pre><code class="language-bash">kaisoku run --predictive
+</code></pre>
+<h2 id="supported-frameworks">Supported Frameworks</h2>
+<ul>
+<li>RSpec</li>
+<li>minitest</li>
+<li>test-unit</li>
+<li>Cucumber</li>
+</ul>
+<p>Select an adapter with <code>--adapter</code>:</p>
+<pre><code class="language-bash">kaisoku run lib/user.rb --adapter minitest
+</code></pre>
+  </article>
+</main>
+<footer>
+  <a href="https://rubygems.org/gems/kaisoku">RubyGems</a>
+  <a href="https://github.com/ydah/kaisoku#readme">README</a>
+  <a href="https://github.com/ydah/kaisoku/issues">Issues</a>
+</footer>
+</body>
+</html>
